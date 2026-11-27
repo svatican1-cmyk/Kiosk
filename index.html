@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <title>Kiosk</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.75.0"></script>
 <style>
 body{
   margin:0;
@@ -1174,6 +1174,40 @@ input:focus,select:focus,textarea:focus{outline-color:#a889db}
 
 .promoListCard>.promoMissionBox{grid-column:1/-1;margin-top:0}
 .userIdentity{min-width:0}.userClubSummary{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:13px;color:#cbd5e1;overflow-wrap:anywhere}
+
+/* Staff dashboard: compact navigation and consistent form surfaces. */
+body{background:#f6f4ef;color:#302c25;font-family:Inter,system-ui,sans-serif}
+.header{background:#fffcf7f5;color:#302c25;border-color:#e6dfd2;backdrop-filter:blur(14px);padding:18px 24px;box-shadow:0 3px 15px #493b2310}
+.staffBrand,.title,.promo,.adminPanelTitle,.promoMobileTitle,.flavorMobileTitle,.adminItemTitle,.userEmail{color:#302c25}
+.staffBrand small,.stats,.small,.time,.adminItemMeta,.promoMobileSub,.flavorMobileSub,.usageLead,.fieldLabel{color:#746b5e}
+.title{font-size:23px;margin:8px 0 12px;line-height:1.25}
+.container{max-width:1240px;margin:auto;padding:22px}
+.adminPanel,.promoMobileCard,.flavorMobileCard,.card,.mediaTile,.pushPreview,.noticeItem{background:#fffefb;color:#302c25;border:1px solid #e5ddcf;box-shadow:0 4px 16px #493b2308;border-radius:20px}
+.adminPanelTitle{font-size:20px;margin-bottom:18px;font-weight:800}
+.adminInput,.adminSelect,.adminTextarea,.searchInput{background:#fff;color:#302c25;border:1px solid #d7cfbf;border-radius:12px;min-height:44px;font:inherit;font-size:14px;padding:11px 12px;box-sizing:border-box}
+.adminInput::placeholder,.adminTextarea::placeholder{color:#9a9185}
+.adminInput:focus,.adminSelect:focus,.adminTextarea:focus{outline:3px solid #dac5eb;outline-offset:1px;border-color:#8a60a7}
+.adminTextarea{min-height:110px;line-height:1.65}.fieldLabel{font-size:12px;font-weight:750;margin-bottom:6px}
+.adminBtn,.approve{background:#ffdc86;color:#49371b;border:1px solid #e7c368;box-shadow:none;border-radius:12px;min-height:44px;font-weight:800}
+.adminBtn.secondary,.refreshBtn{background:#f0e7f7;color:#684783;border:1px solid #dac9e7}.adminBtn.danger,.cancel{background:#fff0ee;color:#a44434;border:1px solid #eccbc4}
+.adminBtn:disabled{opacity:.5;cursor:not-allowed}.tab{background:#f2ece2;color:#6c6356;border-color:#ded4c4;min-height:46px}.tab.active{background:#6d4a84;color:#fff;border-color:#6d4a84}.countpill{background:#ffffff30;color:inherit}
+.managementMenu,.managementMenu select{background:#fff;color:#3e3748;border-color:#ddd2e4}.managementMenu.active,.managementMenu.active select{background:#efe5f5;color:#694581}
+.tabs{gap:10px;flex-wrap:wrap}.toprow{margin-bottom:12px}.managementMenu>span{font-size:13px}.managementMenu select{font-size:14px}
+.statusNote{background:#f5f0e7;border:1px solid #e4dac8;color:#74634d;border-radius:12px;font-size:12px;line-height:1.6}
+.feedback{background:#eaf5e6;color:#356139;border-color:#c9dfbd}.feedback.problem{background:#fff0e5;color:#8d5634}.adminEmpty,.emptyBox{background:#fffdf8;color:#817363;border-color:#e5dac9}
+.formGrid{gap:17px}.formRow2{gap:14px}.buttonRow{gap:10px}.checkLine{color:#564a3d;font-size:14px;min-height:32px}.checkLine input{accent-color:#80549c;width:18px;height:18px}
+.promoMobileHead,.flavorMobileHead{background:#f6f0e6;border-color:#e8ddcb}.promoDayBadge,.flavorDayBadge{background:#ede0f5;color:#754992}.promoBadgeMini{background:#f8e9b7;color:#79591c}
+.promoMobileStack{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}.promoMobileCard{min-width:0}.promoMobileStack>.promoMobileCard>.formGrid{padding:20px}
+.promoListCard{background:transparent;border:0;box-shadow:none;padding:16px;margin:0}.promoListThumb,.adminThumb,.promoImagePreview,.flavorImagePreview,.pickerItem{background:#f6f0e6;border-color:#e5dac9;color:#5b4b37}
+.kioskDetails,.publishedPromo{border:1px solid #e4d9c9;border-radius:14px;background:#fffcf6;overflow:hidden;min-width:0}.kioskDetails>summary,.publishedPromo>summary{padding:15px 16px;cursor:pointer;font-size:14px;font-weight:800;color:#685173;min-height:46px;box-sizing:border-box;list-style-position:inside}.kioskDetails[open]>summary,.publishedPromo[open]>summary{background:#f4edf8;border-bottom:1px solid #e7dbea}.detailsBody{display:grid;gap:15px;padding:16px}.publishedPromo>summary>b{color:#40382f}.publishedPromo>summary>small{display:block;font-size:11px;font-weight:500;color:#7f7160;margin-top:6px}.adminList{display:grid;gap:12px}.promoListCard>.kioskDetails{grid-column:1/-1}
+.pushOptions{background:transparent;padding:0;border:0}.pushPreview{padding:14px}.pushPreview strong{color:#49371b}.pushPreview small{color:#8a7660}.promoMissionBox{background:#f8f3fb;border-color:#e2d4ec;color:#655173}.missionLinksBadges span{background:#efe4f6;color:#70478a;border-color:#decaec}.missionStaffGrid .adminPanel{box-shadow:none}.missionSummaryRow{border-color:#e2d8e9}.missionSummaryRow b{color:#4b3e52}
+.capacityStats{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#745c33}.capacityStats>span{padding:6px 9px;background:#fff2cf;border-radius:8px}
+.eventPromoSelect{min-height:140px;width:100%}.eventPreviewPanel{position:sticky;top:190px}.eventAppPreview{background:#fff8ef;border-radius:24px;margin-top:18px;padding:20px 15px;min-height:320px;border:1px solid #eadac3}.eventPreviewHeading{font-size:24px;font-weight:850;letter-spacing:-.03em;color:#382d23;margin:4px 0 24px}.eventPreviewCard{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:12px;min-height:100px;padding:14px;border:1px solid #dcc6eb;background:linear-gradient(115deg,#f2e8fc,#fffcf4);border-radius:20px;color:#563672}.eventPreviewThumb{width:48px;height:50px;flex:none;display:grid;place-items:center;background:#e8d7f5;border-radius:12px;overflow:hidden}.eventPreviewThumb img{width:100%;height:100%;object-fit:cover}.eventPreviewCard>div{position:relative;z-index:1}.eventPreviewCard strong,.eventPreviewCard small,.eventPreviewCard span:not(.eventPreviewOverlay){display:block}.eventPreviewCard strong{font-size:18px;margin:4px 0}.eventPreviewCard small{font-size:11px}.eventPreviewCard span{font-size:12px;font-variant-numeric:tabular-nums}.eventPreviewOverlay{position:absolute;inset:0;z-index:1;pointer-events:none}.eventPreviewOverlay img{position:absolute;object-fit:contain;max-width:none}.eventPreviewPromo{position:relative;isolation:isolate;overflow:hidden;border:1px solid #e8d9c4;border-radius:24px;margin-top:24px;padding:0 0 20px;background:#fff;min-height:160px}.eventPreviewPromo>small,.eventPreviewPromo>strong{position:relative;z-index:2;display:block;margin:16px 18px 0;color:#49371b}.eventPreviewPromo>small{font-size:11px;color:#927655}.eventPreviewPromo>strong{font-size:19px}.eventPreviewPromoPhoto{display:block;width:100%;height:150px;object-fit:cover}
+.themePreview{background:#fff8ef;color:#382d23}.previewCard{background:#fffdf6;border:1px solid #e4d4bb;color:#53432e}.previewPhoto{pointer-events:none}
+.mediaInfo{background:#fffefb;color:#6e6254}.pickerItem:hover{background:#f1e6f8;border-color:#b38bc9}.pickerBackdrop{background:#261a1580}.pointButtons button{border-color:#ded1bc}.activityDayCard,.activityCountBox{background:#fffdf9;border-color:#e7ddcd;color:#53432e}.activityDate{color:#463626}.activityLabel,.activityTotal,.activityEmptyNote,.userClubSummary{color:#786b59}
+@media(max-width:980px){.promoMobileStack{grid-template-columns:1fr}.eventPreviewPanel{position:static}.workGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.header{padding:14px 12px}.container{padding:14px 12px}.title{font-size:20px}.staffBrand{font-size:21px}.tabs{gap:7px}.managementMenu{padding:0 8px}.adminPanel{padding:17px}.formRow2{grid-template-columns:1fr}.eventPreviewPanel{order:-1}.eventAppPreview{min-height:0}.eventPreviewPromo{min-height:80px}.eventPreviewPromoPhoto{height:100px}.eventPreviewHeading{font-size:20px;margin-bottom:15px}}
+
 </style>
 </head>
 <body>
@@ -1252,7 +1286,7 @@ function pendingPushMarkup(){
   const accepted=pushJobs.filter(j=>j.state==='accepted').slice(-5).reverse();
   const history=accepted.length?`<div class="adminPanel" style="margin-top:16px"><div class="adminPanelTitle">Invii recenti su questo dispositivo</div>${accepted.map(j=>`<div class="noticeItem"><b>${escapeHtml(j.title)}</b><p>${j.scheduledAt?'Programmata: '+escapeHtml(new Date(j.scheduledAt).toLocaleString('it-IT',{timeZone:'Europe/Rome'}))+' · ':''}${escapeHtml(j.report||'Notifica in coda. La pubblicazione non certifica la consegna ai telefoni.')}</p><button class="adminBtn secondary" onclick="checkPushReport(${pushJobs.indexOf(j)})">Verifica invio</button>${j.scheduledAt?`<button class="adminBtn danger" onclick="cancelPush(${pushJobs.indexOf(j)})">Annulla invio programmato</button>`:''}</div>`).join('')}</div>`:'';
   const list=pushJobs.filter(j=>j.state!=='accepted');
-  return history + (list.length ? `<div class="adminPanel" style="margin-top:16px"><div class="adminPanelTitle">Notifiche da completare</div><p class="adminHint">Il contenuto è già pubblicato. Riprova solo l’invio, senza pubblicarlo di nuovo.</p>${list.map((j,i)=>`<div class="noticeItem"><b>${escapeHtml(j.title)}</b><p>${escapeHtml(j.error||'Invio ancora da completare.')}</p><div class="buttonRow"><button class="adminBtn secondary" ${experienceBusy?'disabled':''} onclick="retryPush(${pushJobs.indexOf(j)})">Riprova invio</button><button class="adminBtn danger" onclick="discardPush(${pushJobs.indexOf(j)})">Ignora invio</button></div></div>`).join('')}</div>`:'');
+  return history + (list.length ? `<div class="adminPanel" style="margin-top:16px"><div class="adminPanelTitle">Notifiche da completare</div>${list.map((j,i)=>`<div class="noticeItem"><b>${escapeHtml(j.title)}</b><p>${escapeHtml(j.error||'Invio ancora da completare.')}</p><div class="buttonRow"><button class="adminBtn secondary" ${experienceBusy?'disabled':''} onclick="retryPush(${pushJobs.indexOf(j)})">Riprova invio</button><button class="adminBtn danger" onclick="discardPush(${pushJobs.indexOf(j)})">Ignora invio</button></div></div>`).join('')}</div>`:'');
 }
 async function checkPushReport(index){
   const job=pushJobs[index];if(!job?.jobId)return;
@@ -1294,15 +1328,14 @@ function renderNotices(){
   const selected=noticeItems.find(n=>n.id===editingNoticeId);
   const end=selected?.endsAt || new Date(Date.now()+86400000).toISOString();
   return `<div class="container">${experienceLoadError?`<div class="feedback problem">${escapeHtml(experienceLoadError)} <button class="adminBtn secondary" onclick="setTab('notices')">Ricarica</button></div>`:''}<div class="workGrid">
-    <div class="adminPanel"><div class="adminPanelTitle">${selected?'Modifica avviso':'Nuovo avviso'}</div><p class="adminHint">Compare all’apertura dell’app e prima delle promozioni in Home, fino alla scadenza.</p><div class="formGrid">
+    <div class="adminPanel"><div class="adminPanelTitle">${selected?'Modifica avviso':'Nuovo avviso'}</div><div class="formGrid">
       <label><span class="fieldLabel">Titolo</span><input class="adminInput" id="noticeTitle" maxlength="120" placeholder="Es. Orario di oggi" value="${escapeHtml(selected?.title||'')}"></label>
       <label><span class="fieldLabel">Messaggio</span><textarea class="adminTextarea" id="noticeText" maxlength="1500" placeholder="Scrivi cosa devono sapere i clienti">${escapeHtml(selected?.text||'')}</textarea></label>
       <div class="formRow2"><label><span class="fieldLabel">Da (vuoto = subito)</span><input class="adminInput" id="noticeStart" type="datetime-local" value="${localDateValue(selected?.startsAt)}"></label><label><span class="fieldLabel">Fino a</span><input class="adminInput" id="noticeEnd" type="datetime-local" value="${localDateValue(end)}"></label></div>
-      <label><span class="fieldLabel">Immagine dell’avviso</span><div id="noticeImage_preview">${selected?.imageUrl?`<img class="noticeMediaPreview" src="${escapeHtml(selected.imageUrl)}" alt="Anteprima avviso">`:''}</div><input type="hidden" id="noticeImage" value="${escapeHtml(selected?.imageUrl||'')}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('noticeImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('noticeImage').value='';document.getElementById('noticeImage_preview').innerHTML=''">Rimuovi immagine</button></div><p class="adminHint">Carica nuove foto nella pagina Immagini. Questa foto compare nella Home e nel pop-up dell’app.</p>
-      ${pushOptionsMarkup('notice')}
-      <label class="checkLine"><input type="checkbox" id="noticePush">Invia anche una notifica ai telefoni</label><div class="statusNote">${escapeHtml(pushStatus.message)} Gli invii programmati richiedono il nuovo servizio notifiche.</div>
+      <label><span class="fieldLabel">Immagine dell’avviso</span><div id="noticeImage_preview">${selected?.imageUrl?`<img class="noticeMediaPreview" src="${escapeHtml(selected.imageUrl)}" alt="Anteprima avviso">`:''}</div><input type="hidden" id="noticeImage" value="${escapeHtml(selected?.imageUrl||'')}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('noticeImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('noticeImage').value='';document.getElementById('noticeImage_preview').innerHTML=''">Rimuovi immagine</button></div>
+      <details class="kioskDetails"><summary>Notifica</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="noticePush">Attiva notifica</label>${pushOptionsMarkup('notice')}</div></details><div class="statusNote">${escapeHtml(pushStatus.message)} Gli invii programmati richiedono il nuovo servizio notifiche.</div>
       <div class="buttonRow"><button class="adminBtn" ${experienceBusy||experienceLoadError?'disabled':''} onclick="saveNotice()">${selected?'Salva modifica':'Pubblica avviso'}</button>${selected?'<button class="adminBtn secondary" onclick="editingNoticeId=\'\';renderAll(true)">Annulla modifica</button>':''}</div></div>${feedbackMarkup()}</div>
-    <div class="adminPanel"><div class="adminPanelTitle">Avvisi pubblicati</div><p class="adminHint">Disattivare un avviso lo rimuove dall’app al prossimo aggiornamento dei contenuti.</p>${noticeItems.map((n,i)=>`<div class="noticeItem"><b>${escapeHtml(n.title)}</b><div class="noticeState">${noticeStatus(n)} · Fino al ${escapeHtml(new Date(n.endsAt).toLocaleString('it-IT'))}</div><p>${escapeHtml(n.text)}</p><div class="buttonRow"><button class="adminBtn secondary" onclick="editNotice(${i})">Modifica</button><button class="adminBtn danger" ${experienceBusy?'disabled':''} onclick="removeNotice(${i})">Disattiva</button></div></div>`).join('')||'<div class="adminEmpty">Nessun avviso. Le promozioni continuano normalmente.</div>'}</div></div>${pendingPushMarkup()}</div>`;
+    <div class="adminPanel"><div class="adminPanelTitle">Avvisi pubblicati</div>${noticeItems.map((n,i)=>`<div class="noticeItem"><b>${escapeHtml(n.title)}</b><div class="noticeState">${noticeStatus(n)} · Fino al ${escapeHtml(new Date(n.endsAt).toLocaleString('it-IT'))}</div><p>${escapeHtml(n.text)}</p><div class="buttonRow"><button class="adminBtn secondary" onclick="editNotice(${i})">Modifica</button><button class="adminBtn danger" ${experienceBusy?'disabled':''} onclick="removeNotice(${i})">Disattiva</button></div></div>`).join('')||'<div class="adminEmpty">Nessun avviso. Le promozioni continuano normalmente.</div>'}</div></div>${pendingPushMarkup()}</div>`;
 }
 function editNotice(index){editingNoticeId=noticeItems[index]?.id||'';renderAll(true);}
 async function saveNotice(){
@@ -1336,7 +1369,7 @@ const THEME_PRESETS=[
 ];
 function renderAppearance(){
   const t=themeConfig?.enabled!==false && themeConfig?.endsAt?themeConfig:THEME_PRESETS[0];
-  return `<div class="container"><div class="workGrid"><div class="adminPanel"><div class="adminPanelTitle">Aspetto dell’app</div><p class="adminHint">Colori e sfondo per Home e Profilo. Milo, foto delle promozioni e testi restano ben leggibili.</p>${experienceLoadError?`<div class="feedback problem">${escapeHtml(experienceLoadError)}</div>`:''}<div class="formGrid">
+  return `<div class="container"><div class="workGrid"><div class="adminPanel"><div class="adminPanelTitle">Aspetto dell’app</div>${experienceLoadError?`<div class="feedback problem">${escapeHtml(experienceLoadError)}</div>`:''}<div class="formGrid">
     <label><span class="fieldLabel">Parti da un tema</span><select class="adminSelect" onchange="applyThemePreset(this.value)"><option value="">Personalizzato / scegli…</option>${THEME_PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')}</select></label>
     <label><span class="fieldLabel">Nome evento</span><input class="adminInput" id="themeName" maxlength="80" value="${escapeHtml(t.name||'')}" oninput="previewTheme()"></label>
     <div class="colorRow"><label><span class="fieldLabel">Colore iniziale</span><input id="themeColor" type="color" value="${safeHex(t.backgroundColor,'#fff8ef')}" oninput="previewTheme()"></label><label><span class="fieldLabel">Colore finale</span><input id="themeColor2" type="color" value="${safeHex(t.backgroundColor2||t.backgroundColor,'#fff8ef')}" oninput="previewTheme()"></label><label><span class="fieldLabel">Accento</span><input id="themeAccent" type="color" value="${safeHex(t.accentColor,'#fbbf24')}" oninput="previewTheme()"></label></div>
@@ -1347,7 +1380,7 @@ function renderAppearance(){
     <div class="formRow2"><label><span class="fieldLabel">Sfocatura (0–32)</span><input class="adminInput" id="themeBlur" type="range" min="0" max="32" value="${Number(t.blur??14)}" oninput="previewTheme()"></label><label><span class="fieldLabel">Intensità immagine (0–30%)</span><input class="adminInput" id="themeOpacity" type="range" min="0" max="30" value="${Math.round(Number(t.imageOpacity??.16)*100)}" oninput="previewTheme()"></label></div>
     <div class="formRow2"><label><span class="fieldLabel">Da (vuoto = subito)</span><input class="adminInput" id="themeStart" type="datetime-local" value="${localDateValue(t.startsAt)}"></label><label><span class="fieldLabel">Fino a</span><input class="adminInput" id="themeEnd" type="datetime-local" value="${localDateValue(t.endsAt||new Date(Date.now()+7*86400000).toISOString())}"></label></div>
     <div class="buttonRow"><button class="adminBtn" ${experienceBusy||experienceLoadError?'disabled':''} onclick="saveAppearance()">Pubblica tema</button><button class="adminBtn secondary" ${experienceBusy?'disabled':''} onclick="resetAppearance()">Torna al tema normale</button></div>${feedbackMarkup()}</div></div>
-    <div class="adminPanel"><div class="adminPanelTitle">Anteprima dei colori</div><p class="adminHint">Il layout dell’app resta quello approvato. Questa anteprima mostra lo sfondo e l’accento.</p><div class="themePreview" id="themePreview"><div class="previewPhoto" id="themePreviewPhoto"></div><small>GELATO CLUB</small><strong>Ciao, Raffaele!</strong><div id="themePreviewBanner"></div><div class="previewCard">La tua tessera · <b>1 punto</b><br><small>Scopri i tuoi premi →</small></div><div class="previewCard">Le promo del momento</div><div id="themePreviewAccent" class="previewCard">Un gelato, una sorpresa.</div></div></div></div></div>`;
+    <div class="adminPanel"><div class="adminPanelTitle">Anteprima dei colori</div><div class="themePreview" id="themePreview"><div class="previewPhoto" id="themePreviewPhoto"></div><small>GELATO CLUB</small><strong>Ciao, Raffaele!</strong><div id="themePreviewBanner"></div><div class="previewCard">La tua tessera · <b>1 punto</b><br><small>Scopri i tuoi premi →</small></div><div class="previewCard">Le promo del momento</div><div id="themePreviewAccent" class="previewCard">Un gelato, una sorpresa.</div></div></div></div></div>`;
 }
 function safeHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value))?value:fallback;}
 function themeDraft(){return {version:1,name:readVal('themeName'),backgroundColor:readVal('themeColor'),backgroundColor2:readVal('themeColor2'),accentColor:readVal('themeAccent'),gradientAngle:readNum('themeAngle',135),banner:readVal('themeBanner'),backgroundImage:readVal('themeImage')||undefined,blur:readNum('themeBlur',14),imageOpacity:readNum('themeOpacity',16)/100};}
@@ -1359,22 +1392,26 @@ async function uploadThemeImage(input){
   experienceBusy=true;
   try{if(!staffVerified)throw new Error('Accedi come staff.');const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path='app-theme-'+crypto.randomUUID()+'.'+ext;const{error}=await sb.storage.from('icons').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;document.getElementById('themeImage').value=publicIconUrl(path);previewTheme();showToast('Immagine caricata. Premi Pubblica tema per applicarla.','ok');}catch(e){showToast('Caricamento non riuscito: '+e.message,'bad');}finally{experienceBusy=false;}
 }
-async function saveAppearance(){if(experienceBusy||experienceLoadError)return;try{const t={...themeDraft(),startsAt:isoInput('themeStart'),endsAt:isoInput('themeEnd')};validateWindow(t.startsAt,t.endsAt);experienceBusy=true;await writeConfigFile('app-appearance.json',t);themeConfig=t;actionFeedback='Tema pubblicato. Home e Profilo lo ricevono entro circa un minuto; alla scadenza torna il tema normale.';showToast('Tema pubblicato','ok');experienceBusy=false;renderAll(true);}catch(e){showToast(e.message,'bad');}finally{experienceBusy=false;}}
+async function saveAppearance(){if(experienceBusy||experienceLoadError)return;try{const t={...themeDraft(),startsAt:isoInput('themeStart'),endsAt:isoInput('themeEnd')};validateWindow(t.startsAt,t.endsAt);experienceBusy=true;await writeConfigFile('app-appearance.json',t);clearPanelDraft('appearance');themeConfig=t;actionFeedback='Tema pubblicato. Home e Profilo lo ricevono entro circa un minuto; alla scadenza torna il tema normale.';showToast('Tema pubblicato','ok');experienceBusy=false;renderAll(true);}catch(e){showToast(e.message,'bad');}finally{experienceBusy=false;}}
 async function resetAppearance(){if(experienceBusy||!confirm('Ripristinare i colori normali dell’app?'))return;experienceBusy=true;try{await writeConfigFile('app-appearance.json',{version:1,enabled:false});themeConfig={version:1,enabled:false};actionFeedback='Tema normale ripristinato.';experienceBusy=false;renderAll(true);}catch(e){showToast(e.message,'bad');}finally{experienceBusy=false;}}
 function presetOptions(){return `<option value="">Nuova promozione / campi vuoti</option>${promoPresets.length?`<optgroup label="Modelli salvati">${promoPresets.map((p,i)=>`<option value="saved:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}${promotions.length?`<optgroup label="Riprendi una promozione esistente">${promotions.map((p,i)=>`<option value="live:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}`;}
 function fillPromoPreset(value){
   const [source,index]=value.split(':'),p=source==='saved'?promoPresets[Number(index)]:source==='live'?promotions[Number(index)]:null;
   const data=p||{};for(const[id,key,fallback]of [['admPromoTitle','title',''],['admPromoDesc','desc',data.description||''],['admPromoPoints','points',1],['admPromoDays','durationDays',3],['admPromoBadge','badge',''],['admPromoPrice','priceLabel',''],['admPromoSavings','savingsEuro',Number(data.savingsCents||0)/100]])document.getElementById(id).value=data[key]??fallback;
-  document.getElementById('admPromoImage').value=getPromoImageUrl(data);updateImagePreview('admPromoImage',getPromoImageUrl(data));
+  if(document.getElementById('admPromoLimit'))document.getElementById('admPromoLimit').value=data.stockLimit??'';
+  if(document.getElementById('admPromoCountdown'))document.getElementById('admPromoCountdown').checked=data.showCountdown!==false;
+  document.getElementById('admPromoImage').value=getPromoImageUrl(data);updateImagePreview('admPromoImage',getPromoImageUrl(data));rememberPanelDraft();
   // Dates are intentionally chosen for each activation; do not reuse expired periods.
 }
 async function savePromoPreset(){
   if(managerBusy||experienceLoadError)return;
   const title=readVal('admPromoTitle'),desc=readVal('admPromoDesc'),imageUrl=readVal('admPromoImage');
   if(!title||!desc||!imageUrl){showToast('Completa titolo, descrizione e immagine prima di salvare il modello.','bad');return;}
+  const rawLimit=readVal('admPromoLimit'), stockLimit=rawLimit?Number(rawLimit):undefined;
+  if(stockLimit!==undefined&&(!Number.isSafeInteger(stockLimit)||stockLimit<1||stockLimit>100000)){showToast('Inserisci una disponibilità intera da 1 a 100000.','bad');return;}
   const selected=readVal('admPromoPreset'),parts=selected.split(':');const existing=parts[0]==='saved'?promoPresets[Number(parts[1])]:null;
   let savingsCents;try{savingsCents=readSavingsCents();}catch(e){showToast(e.message,'bad');return;}
-  const next={id:existing?.id||makeId('preset'),title,desc,iconUrl:imageUrl,points:Math.max(0,Math.min(5,readNum('admPromoPoints',1))),durationDays:Math.max(1,readNum('admPromoDays',3)),badge:readVal('admPromoBadge'),priceLabel:readVal('admPromoPrice'),savingsCents};
+  const next={id:existing?.id||makeId('preset'),title,desc,iconUrl:imageUrl,points:Math.max(0,Math.min(5,readNum('admPromoPoints',1))),durationDays:Math.max(1,readNum('admPromoDays',3)),badge:readVal('admPromoBadge'),priceLabel:readVal('admPromoPrice'),savingsCents,stockLimit,showCountdown:!!document.getElementById('admPromoCountdown')?.checked};
   managerBusy=true;
   try{const latest=await readConfigFile('promo-presets.json',{version:1,presets:[]});if(latest.version!==1||!Array.isArray(latest.presets))throw new Error('Formato modelli non valido.');const list=[next,...latest.presets.filter(p=>p.id!==next.id)];await writeConfigFile('promo-presets.json',{version:1,presets:list});promoPresets=list;const select=document.getElementById('admPromoPreset');select.innerHTML=presetOptions();select.value='saved:0';showToast('Modello salvato. Non è stato pubblicato nell’app.','ok');}catch(e){showToast(e.message,'bad');}finally{managerBusy=false;}
 }
@@ -1392,7 +1429,7 @@ function romeDateTime(raw){
  for(let i=0;i<3;i++){const p=format.formatToParts(stamp),v=k=>p.find(x=>x.type===k)?.value;const shown=`${v('year')}-${v('month')}-${v('day')}T${v('hour')}:${v('minute')}`;if(shown===raw)return new Date(stamp).toISOString();stamp+=target-Date.parse(shown+':00Z');}
  throw new Error('Quest’ora non esiste per il cambio dell’ora legale. Scegli un altro orario.');
 }
-function pushOptionsMarkup(prefix){return `<div class="pushOptions"><label><span class="fieldLabel">Quando inviare la notifica</span><select class="adminSelect" id="${prefix}PushMode"><option value="now">Subito</option><option value="schedule">Programma data e ora</option></select></label><label><span class="fieldLabel">Data e ora (Italia, solo se programmata)</span><input class="adminInput" id="${prefix}PushAt" type="datetime-local"></label><label><span class="fieldLabel">Testo notifica (facoltativo)</span><textarea maxlength="350" class="adminTextarea" id="${prefix}PushText" placeholder="Vuoto = testo della promozione o dell’avviso" oninput="updatePushPreview('${prefix}')"></textarea></label><button class="adminBtn secondary" type="button" onclick="updatePushPreview('${prefix}')">Aggiorna anteprima</button><div class="pushPreview" id="${prefix}PushPreview"><small>Gelato Club · Anteprima indicativa</small><strong>Titolo del contenuto</strong><p>Il telefono mostrerà l’icona dell’app e il messaggio.</p></div><small class="adminHint">Si invia solo se selezioni la spunta sottostante. L’orario avvia l’invio; la ricezione dipende dal telefono.</small></div>`;}
+function pushOptionsMarkup(prefix){return `<div class="pushOptions"><label><span class="fieldLabel">Quando inviare la notifica</span><select class="adminSelect" id="${prefix}PushMode"><option value="now">Invia subito</option><option value="schedule">Programma data e ora</option></select></label><label><span class="fieldLabel">Data e ora (Italia, solo se programmata)</span><input class="adminInput" id="${prefix}PushAt" type="datetime-local"></label><label><span class="fieldLabel">Testo notifica (facoltativo)</span><textarea maxlength="350" class="adminTextarea" id="${prefix}PushText" placeholder="Vuoto = testo della promozione o dell’avviso" oninput="updatePushPreview('${prefix}')"></textarea></label><button class="adminBtn secondary" type="button" onclick="updatePushPreview('${prefix}')">Aggiorna anteprima</button><div class="pushPreview" id="${prefix}PushPreview"><small>Gelato Club · Anteprima indicativa</small><strong>Titolo del contenuto</strong><p>Il telefono mostrerà l’icona dell’app e il messaggio.</p></div></div>`;}
 function updatePushPreview(prefix){const title=readVal(prefix==='promo'?'admPromoTitle':'noticeTitle'),text=readVal(prefix+'PushText')||readVal(prefix==='promo'?'admPromoDesc':'noticeText');document.getElementById(prefix+'PushPreview').innerHTML=`<small>Gelato Club · Anteprima indicativa</small><strong>${escapeHtml(title||'Gelato Club')}</strong><p>${escapeHtml((text||'Scopri le novità nell’app').slice(0,350))}</p>`;}
 function readPushOptions(prefix,start,end){const scheduledAt=readVal(prefix+'PushMode')==='schedule'?romeDateTime(readVal(prefix+'PushAt')):undefined;const at=scheduledAt?Date.parse(scheduledAt):Date.now();if(scheduledAt&&at<=Date.now())throw new Error('Scegli un orario futuro.');if(start&&at<Date.parse(start))throw new Error('L’invio deve essere dopo l’inizio del contenuto.');if(end&&at>=Date.parse(end))throw new Error('L’invio deve precedere la scadenza.');return {scheduledAt,message:readVal(prefix+'PushText')||undefined};}
 async function cancelPush(index){const job=pushJobs[index];if(!job?.jobId||!confirm('Annullare i tentativi non ancora inviati? Le notifiche già prese in carico non si possono richiamare.'))return;const {data,error}=await sb.functions.invoke('club-push',{body:{action:'cancel',jobId:job.jobId}});if(error||!data?.ok){showToast('Annullamento non confermato dal server.','bad');return;}job.scheduledAt=undefined;job.report='Invio annullato. Le notifiche già prese in carico non vengono richiamate.';rememberPushJobs();renderAll(true);}
@@ -1402,13 +1439,92 @@ async function listMediaFiles(prefix='',depth=0){
  for(let offset=0;;offset+=100){const {data,error}=await sb.storage.from('icons').list(prefix,{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(error)throw error;for(const file of data||[]){const path=prefix?prefix+'/'+file.name:file.name;if(!file.id){result.push(...await listMediaFiles(path,depth+1));}else if(/\.(png|jpe?g|webp|gif|svg)$/i.test(file.name)){result.push({name:path,url:publicIconUrl(path),size:Number(file.metadata?.size)||0});}}if(result.length>5000)throw new Error('Raccolta troppo grande: suddividi le immagini.');if((data||[]).length<100)break;}
  return result;
 }
-function renderMediaLibrary(){return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Le immagini della gelateria</div><p class="adminHint">Carica foto dalla galleria e riutilizzale per promo, avvisi, gusti e sfondi. I file già utilizzati non possono essere eliminati.</p><label><span class="fieldLabel">Carica immagini (JPG, PNG, WebP o GIF, massimo 5 MB ciascuna)</span><input class="adminInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple ${mediaBusy?'disabled':''} onchange="uploadMedia(this)"></label><button class="adminBtn secondary" ${mediaBusy?'disabled':''} onclick="refreshMedia()">Aggiorna raccolta</button>${mediaError?`<p role="alert">${escapeHtml(mediaError)}</p>`:''}${mediaBusy?'<p role="status">Caricamento in corso…</p>':''}<div class="mediaGrid">${mediaFiles.map((f,i)=>`<article class="mediaTile"><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener"><img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.name)}" loading="lazy"></a><div class="mediaInfo"><small>${escapeHtml(f.name)} · ${Math.round(f.size/1024)} KB</small><button class="adminBtn danger" ${mediaBusy?'disabled':''} onclick="deleteMedia(${i})">Elimina</button></div></article>`).join('')||(!mediaBusy?'<p>Nessuna immagine trovata.</p>':'')}</div></div></div>`;}
+function renderMediaLibrary(){return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Le immagini della gelateria</div><label><span class="fieldLabel">Carica immagini (JPG, PNG, WebP o GIF, massimo 5 MB ciascuna)</span><input class="adminInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple ${mediaBusy?'disabled':''} onchange="uploadMedia(this)"></label><button class="adminBtn secondary" ${mediaBusy?'disabled':''} onclick="refreshMedia()">Aggiorna raccolta</button>${mediaError?`<p role="alert">${escapeHtml(mediaError)}</p>`:''}${mediaBusy?'<p role="status">Caricamento in corso…</p>':''}<div class="mediaGrid">${mediaFiles.map((f,i)=>`<article class="mediaTile"><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener"><img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.name)}" loading="lazy"></a><div class="mediaInfo"><small>${escapeHtml(f.name)} · ${Math.round(f.size/1024)} KB</small><button class="adminBtn danger" ${mediaBusy?'disabled':''} onclick="deleteMedia(${i})">Elimina</button></div></article>`).join('')||(!mediaBusy?'<p>Nessuna immagine trovata.</p>':'')}</div></div></div>`;}
 async function refreshMedia(){if(mediaBusy)return;mediaBusy=true;mediaError='';renderAll(true);try{mediaFiles=await listMediaFiles();iconFiles=mediaFiles;}catch(e){mediaError='Impossibile leggere la raccolta: '+e.message;}finally{mediaBusy=false;if(activeTab==='images')renderAll(true);}}
 async function uploadMedia(input){if(mediaBusy||!staffVerified)return;const files=Array.from(input.files||[]);if(!files.length)return;mediaBusy=true;mediaError='';renderAll(true);let uploaded=0;try{for(const file of files){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type];if(!ext||file.size>5*1024*1024)throw new Error(file.name+': scegli un formato ammesso entro 5 MB.');const path='media-'+crypto.randomUUID()+'.'+ext;const {error}=await sb.storage.from('icons').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;uploaded++;}showToast(uploaded+' immagini caricate.','ok');}catch(e){mediaError=e.message+(uploaded?' · '+uploaded+' immagini già caricate.':'');}finally{const savedError=mediaError;mediaBusy=false;await refreshMedia();if(savedError){mediaError=savedError;renderAll(true);}}}
 function usesMedia(value,file){if(typeof value==='string'){if(value===file.name||value===file.url)return true;try{const u=new URL(value),expected=new URL(file.url);return u.origin===expected.origin&&decodeURIComponent(u.pathname)===decodeURIComponent(expected.pathname);}catch{return false;}}if(Array.isArray(value))return value.some(x=>usesMedia(x,file));if(value&&typeof value==='object')return Object.values(value).some(x=>usesMedia(x,file));return false;}
-async function mediaReferences(file){const refs=[];for(const [name,label]of [['promotions.json','promozioni'],['flavors-week.json','calendario gusti'],['promo-presets.json','modelli'],['app-notices.json','avvisi'],['app-appearance.json','tema']]){const value=await readConfigFile(name,{});if(usesMedia(value,file))refs.push(label);}const models=await sb.rpc('staff_flavor_presets');if(models.error)throw new Error('Non posso verificare le immagini dei modelli del calendario.');if(usesMedia(models.data,file))refs.push('modelli del calendario');const {data,error}=await sb.from('loyalty_rewards').select('image_url');if(error)throw new Error('Non posso verificare le immagini dei premi.');if(usesMedia(data,file))refs.push('premi');return refs;}
+async function mediaReferences(file){const refs=[];for(const [name,label]of [['promotions.json','promozioni'],['flavors-week.json','calendario gusti'],['promo-presets.json','modelli'],['app-notices.json','avvisi'],['app-appearance.json','tema'],['app-events.json','eventi e decorazioni']]){const value=await readConfigFile(name,{});if(usesMedia(value,file))refs.push(label);}const models=await sb.rpc('staff_flavor_presets');if(models.error)throw new Error('Non posso verificare le immagini dei modelli del calendario.');if(usesMedia(models.data,file))refs.push('modelli del calendario');const {data,error}=await sb.from('loyalty_rewards').select('image_url');if(error)throw new Error('Non posso verificare le immagini dei premi.');if(usesMedia(data,file))refs.push('premi');return refs;}
 async function deleteMedia(index){const file=mediaFiles[index];if(!file||mediaBusy||!staffVerified)return;mediaBusy=true;try{const refs=await mediaReferences(file);if(refs.length)throw new Error('Immagine utilizzata in '+refs.join(', ')+'. Sostituiscila prima di eliminarla.');if(!confirm('Eliminare definitivamente '+file.name+'? Non risulta usata nei contenuti attuali. Controlla anche eventuali link esterni o vecchie versioni dell’app.'))return;const again=await mediaReferences(file);if(again.length)throw new Error('L’immagine è stata collegata a un contenuto: eliminazione fermata.');const {error}=await sb.storage.from('icons').remove([file.name]);if(error)throw error;showToast('Immagine eliminata.','ok');}catch(e){showToast(e.message,'bad');}finally{mediaBusy=false;await refreshMedia();}}
 
+// BEGIN RELEASE31
+// Bundled inline into index v2.html. No secrets or client records in local drafts.
+let eventItems=[],eventEditId='',eventLoadError='',eventBusy=false,eventLoaded=false;
+let promoCapacities={},capacityLoadError='';
+async function loadPromoCapacities(){
+ if(!sb||!staffVerified)return;
+ try{const {data,error}=await sb.rpc('promo_availability',{p_promo_ids:promotions.map(p=>String(p.id))});if(error||!Array.isArray(data))throw Error('Disponibilità non raggiungibile');promoCapacities=Object.fromEntries(data.map(x=>[x.id,x]));capacityLoadError='';}catch(e){capacityLoadError=e.message;}
+}
+async function saveManagedPromoCapacity(index){
+ if(managerBusy||!staffVerified)return;const item=promotions[index];if(!item)return;
+ const raw=readVal('publishedCapacity'+index),limit=raw===''?null:Number(raw);
+ if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1||limit>100000)){showToast('Inserisci un numero intero da 1 a 100000, oppure lascia vuoto.','bad');return;}
+ managerBusy=true;let serverSaved=false;
+ try{const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:String(item.id),p_limit:limit,p_active:true});if(error)throw error;serverSaved=true;
+ await loadPromotions();const current=promotions.find(p=>p.id===item.id);if(!current)throw Error('Promozione non più pubblicata');current.stockLimit=limit||undefined;await savePromotions();await loadPromoCapacities();managerBusy=false;showToast('Disponibilità salvata','ok');renderAll(true);
+ }catch(e){showToast((serverSaved?'Disponibilità aggiornata sul server. Riprova il salvataggio del contenuto: ':'Salvataggio non riuscito: ')+String(e.message||e),'bad');}finally{managerBusy=false;}
+}
+function promoCapacityMarkup(p,index){
+ const c=promoCapacities[String(p.id)],limit=c?.total??p.stockLimit??'';
+ return `<details class="kioskDetails"><summary>Disponibilità${c?.total?` · ${c.remaining} su ${c.total} rimaste`:''}</summary><div class="detailsBody"><label><span class="fieldLabel">Riscatti totali disponibili · vuoto = illimitata</span><input class="adminInput" id="publishedCapacity${index}" type="number" min="1" max="100000" step="1" value="${escapeHtml(limit)}"></label>${c?`<div class="capacityStats"><span>Convalidati <b>${c.used}</b></span><span>In attesa <b>${c.reserved}</b></span><span>${c.active?'Attiva':'Sospesa'}</span></div>`:''}<button class="adminBtn secondary" ${managerBusy?'disabled':''} onclick="saveManagedPromoCapacity(${index})">Salva disponibilità</button></div></details>`;
+}
+
+function panelDraftKey(tab){return 'gelato-kiosk-panel-v31:'+tab;}
+function rememberPanelDraft(){
+ if(!document.querySelectorAll)return;
+ if(!['managePromos','appearance'].includes(activeTab))return;
+ const values={};for(const e of document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]'))if(!['file','password'].includes(e.type)&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity'))values[e.id]={value:e.value,checked:e.checked};
+ try{localStorage.setItem(panelDraftKey(activeTab),JSON.stringify(values));}catch{}
+}
+function restorePanelDraft(){
+ if(!['managePromos','appearance'].includes(activeTab))return;
+ try{const values=JSON.parse(localStorage.getItem(panelDraftKey(activeTab))||'null');if(!values)return;for(const [id,v]of Object.entries(values)){const e=document.getElementById(id);if(e&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity')&&e.type!=='file'&&e.type!=='password'){e.value=v.value;if(e.type==='checkbox')e.checked=!!v.checked;}}}catch{}
+}
+function clearPanelDraft(tab){try{localStorage.removeItem(panelDraftKey(tab));}catch{}}
+function eventDraftKey(){return 'gelato-event-draft-v1:'+(eventEditId||'new');}
+function eventDraft(){
+ const values={};for(const id of ['eventTitle','eventPublish','eventStart','eventEnd','eventImage','eventOverlayImage','eventOverlayPosition','eventOverlaySize','eventOverlayOpacity','eventOverlayEffect','eventOverlayColor'])values[id]=readVal(id);
+ values.enabled=!!document.getElementById('eventEnabled')?.checked;values.overlay=!!document.getElementById('eventOverlayEnabled')?.checked;
+ values.promos=Array.from(document.getElementById('eventPromos')?.selectedOptions||[]).map(o=>o.value);return values;
+}
+function rememberEventDraft(){if(activeTab!=='events'||!document.getElementById('eventTitle'))return;try{localStorage.setItem(eventDraftKey(),JSON.stringify(eventDraft()));}catch{}}
+function eventForm(){
+ try{const draft=JSON.parse(localStorage.getItem(eventDraftKey())||'null');if(draft)return draft;}catch{}
+ const e=eventItems.find(x=>x.id===eventEditId),d=e?.decoration||{};
+ return {eventTitle:e?.title||'',eventPublish:localDateValue(e?.publishedAt),eventStart:localDateValue(e?.startsAt),eventEnd:localDateValue(e?.endsAt),eventImage:e?.imageUrl||'',eventOverlayImage:d.imageUrl||'',eventOverlayPosition:d.position||'top-right',eventOverlaySize:d.size??45,eventOverlayOpacity:Math.round((d.opacity??.3)*100),eventOverlayEffect:d.effect||'none',eventOverlayColor:d.accentColor||'#8655a7',enabled:e?.enabled!==false,overlay:!!e?.decoration,promos:e?.promoIds||[]};
+}
+async function loadEventSettings(){
+ try{const raw=await readConfigFile('app-events.json',{version:1,events:[]});if(raw.version!==1||!Array.isArray(raw.events))throw Error('Formato eventi non valido');eventItems=raw.events;eventLoadError='';eventLoaded=true;}catch(e){eventLoadError=e.message;eventLoaded=false;}
+}
+function selectEvent(value){rememberEventDraft();eventEditId=value;renderAll(true);}
+function eventField(label,id,type,value,extra=''){return `<label><span class="fieldLabel">${label}</span><input class="adminInput" id="${id}" type="${type}" value="${escapeHtml(value??'')}" ${extra}></label>`;}
+function renderEvents(){
+ const f=eventForm(),field=(label,id,type='text',extra='')=>eventField(label,id,type,f[id],extra);
+ return `<div class="container"><div class="workGrid"><section class="adminPanel" id="eventEditor" oninput="rememberEventDraft();previewEventDraft()" onchange="rememberEventDraft();previewEventDraft()"><div class="adminPanelTitle">${eventEditId?'Modifica evento':'Nuovo evento'}</div>${eventLoadError?`<div class="feedback problem" role="alert">${escapeHtml(eventLoadError)}</div>`:''}<div class="formGrid"><label><span class="fieldLabel">Evento</span><select class="adminSelect" aria-label="Evento da modificare" onchange="selectEvent(this.value)"><option value="">Nuovo evento</option>${eventItems.map(e=>`<option value="${escapeHtml(e.id)}" ${e.id===eventEditId?'selected':''}>${escapeHtml(e.title)}</option>`).join('')}</select></label>${field('Titolo','eventTitle','text','maxlength="120"')}<label class="checkLine"><input type="checkbox" id="eventEnabled" ${f.enabled?'checked':''}>Visibile nell’app</label><div class="formRow2">${field('Annuncio da · vuoto = subito','eventPublish','datetime-local')}${field('Inizio evento · ora italiana','eventStart','datetime-local')}${field('Fine evento · ora italiana','eventEnd','datetime-local')}</div><label><span class="fieldLabel">Immagine del riquadro evento</span><input type="hidden" id="eventImage" value="${escapeHtml(f.eventImage)}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('eventImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi</button></div><details class="kioskDetails"><summary>Promozioni collegate</summary><div class="detailsBody"><select multiple class="adminSelect eventPromoSelect" id="eventPromos" aria-label="Promozioni collegate">${promotions.map(p=>`<option value="${escapeHtml(p.id)}" ${f.promos.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}</select></div></details><details class="kioskDetails"><summary>Decorazioni e overlay</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="eventOverlayEnabled" ${f.overlay?'checked':''}>Attiva decorazione</label><input type="hidden" id="eventOverlayImage" value="${escapeHtml(f.eventOverlayImage)}"><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventOverlayImage')">Scegli immagine overlay</button><button class="adminBtn secondary" onclick="document.getElementById('eventOverlayImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi immagine</button></div><div class="formRow2"><label><span class="fieldLabel">Posizione</span><select id="eventOverlayPosition" class="adminSelect">${[['top-left','Alto a sinistra'],['top-right','Alto a destra'],['bottom-left','Basso a sinistra'],['bottom-right','Basso a destra'],['frame','Cornice']].map(([v,t])=>`<option value="${v}" ${f.eventOverlayPosition===v?'selected':''}>${t}</option>`).join('')}</select></label><label><span class="fieldLabel">Effetto</span><select class="adminSelect" id="eventOverlayEffect">${[['none','Nessuno'],['glow','Luce'],['stars','Puntini']].map(([v,t])=>`<option value="${v}" ${f.eventOverlayEffect===v?'selected':''}>${t}</option>`).join('')}</select></label></div>${field('Dimensione immagine (%)','eventOverlaySize','range','min="15" max="100"')}${field('Opacità (%)','eventOverlayOpacity','range','min="0" max="65"')}${field('Colore effetto','eventOverlayColor','color')}</div></details><div class="buttonRow"><button class="adminBtn" ${eventBusy||!eventLoaded?'disabled':''} onclick="saveEventSettings()">${eventEditId?'Salva evento':'Pubblica evento'}</button>${eventEditId?`<button class="adminBtn secondary" ${eventBusy?'disabled':''} onclick="setEventVisibility(false)">Disattiva evento</button>`:''}</div></div></section><aside class="adminPanel eventPreviewPanel"><div class="adminPanelTitle">Anteprima evento</div><label><span class="fieldLabel">Visualizza</span><select class="adminSelect" id="eventPreviewPhase" onchange="previewEventDraft()"><option value="upcoming">Prima dell’inizio</option><option value="live">Durante l’evento</option></select></label><div id="eventCardPreview" class="eventAppPreview"></div></aside></div></div>`;
+}
+function safeEventImage(value){if(!value)return undefined;const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error('Usa immagini HTTPS dalla raccolta');return u.href;}
+function currentEventPayload(){
+ const f=eventDraft(),startsAt=f.eventStart?romeDateTime(f.eventStart):'',endsAt=f.eventEnd?romeDateTime(f.eventEnd):'',publishedAt=f.eventPublish?romeDateTime(f.eventPublish):new Date().toISOString();
+ if(!f.eventTitle.trim()||!startsAt||!endsAt)throw Error('Completa titolo, inizio e fine evento');if(Date.parse(publishedAt)>Date.parse(startsAt)||Date.parse(startsAt)>=Date.parse(endsAt))throw Error('L’annuncio deve precedere l’inizio e la fine deve essere successiva');if(f.enabled&&Date.parse(endsAt)<=Date.now())throw Error('La fine deve essere futura');
+ const previous=eventItems.find(e=>e.id===eventEditId),decoration=f.overlay?{imageUrl:safeEventImage(f.eventOverlayImage),position:f.eventOverlayPosition,size:Math.max(15,Math.min(100,Number(f.eventOverlaySize))),opacity:Math.max(0,Math.min(65,Number(f.eventOverlayOpacity)))/100,effect:f.eventOverlayEffect,accentColor:safeHex(f.eventOverlayColor,'#8655a7')}:undefined;
+ return {...previous,id:eventEditId||makeId('event'),title:f.eventTitle.trim(),enabled:f.enabled,publishedAt,startsAt,endsAt,imageUrl:safeEventImage(f.eventImage),promoIds:f.promos,decoration};
+}
+async function saveEventSettings(){
+ if(eventBusy||!eventLoaded||!staffVerified)return;rememberEventDraft();let next;try{next=currentEventPayload();}catch(e){showToast(e.message,'bad');return;}eventBusy=true;
+ try{const latest=await readConfigFile('app-events.json',{version:1,events:[]});if(latest.version!==1||!Array.isArray(latest.events))throw Error('Formato eventi non valido');const current=latest.events.find(e=>e.id===next.id),original=eventItems.find(e=>e.id===next.id);if(JSON.stringify(current)!==JSON.stringify(original))throw Error('Evento modificato da un altro dispositivo: ricarica prima di salvare');const items=[next,...latest.events.filter(e=>e.id!==next.id)];if(items.length>30)throw Error('Limite di 30 eventi raggiunto');await writeConfigFile('app-events.json',{version:1,events:items});try{localStorage.removeItem(eventDraftKey());}catch{}eventItems=items;eventEditId=next.id;eventBusy=false;showToast('Evento salvato','ok');renderAll(true);}catch(e){showToast('Evento non salvato: '+e.message,'bad');}finally{eventBusy=false;}
+}
+async function setEventVisibility(value){const el=document.getElementById('eventEnabled');if(el)el.checked=value;await saveEventSettings();}
+function previewEventDraft(){
+ const root=document.getElementById('eventCardPreview');if(!root)return;const f=eventDraft(),live=readVal('eventPreviewPhase')==='live';
+ let target;try{target=Date.parse(romeDateTime(live?f.eventEnd:f.eventStart));}catch{}const seconds=Number.isFinite(target)?Math.max(0,Math.ceil((target-Date.now())/1000)):0,days=Math.floor(seconds/86400),clock=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
+ const image=String(f.eventImage||''),overlay=String(f.eventOverlayImage||''),opacity=Math.max(0,Math.min(65,Number(f.eventOverlayOpacity)))/100,size=Math.max(15,Math.min(100,Number(f.eventOverlaySize))),color=safeHex(f.eventOverlayColor,'#8655a7'),positions={'top-left':'top:0;left:0','top-right':'top:0;right:0','bottom-left':'bottom:0;left:0','bottom-right':'bottom:0;right:0','frame':'inset:0;width:100%;height:100%;object-fit:fill'};
+ let safeImage='',safeOverlay='';try{safeImage=safeEventImage(image)||'';safeOverlay=safeEventImage(overlay)||'';}catch{}
+ const decoration=()=>f.overlay?`<span class="eventPreviewOverlay" style="opacity:${opacity};${f.eventOverlayEffect==='glow'?`background:radial-gradient(ellipse at top right,${color},transparent 70%)`:f.eventOverlayEffect==='stars'?`background-image:radial-gradient(circle at 90% 10%,${color} 0 3px,transparent 4px),radial-gradient(circle at 10% 80%,${color} 0 2px,transparent 3px)`:''}">${safeOverlay?`<img src="${escapeHtml(safeOverlay)}" alt="" style="width:${size}%;height:${size}%;${positions[f.eventOverlayPosition]||positions['top-right']}">`:''}</span>`:'';
+ const linked=promotions.find(p=>f.promos.includes(p.id));root.innerHTML=`<div class="eventPreviewHeading">Ciao, Giulia!</div><div class="eventPreviewCard">${decoration()}<div class="eventPreviewThumb">${safeImage?`<img src="${escapeHtml(safeImage)}" alt="">`:'◷'}</div><div><small>${live?'Evento in corso':'Il prossimo evento'}</small><strong>${escapeHtml(f.eventTitle||'Il tuo evento')}</strong><span>${live?'Termina':'Inizia'} tra ${days?days+'g ':''}${clock}</span></div></div><div class="eventPreviewPromo">${live?decoration():''}${linked&&getPromoImageUrl(linked)?`<img class="eventPreviewPromoPhoto" src="${escapeHtml(getPromoImageUrl(linked))}" alt="">`:''}<small>Promozione collegata</small><strong>${escapeHtml(linked?.title||'Le promo del momento')}</strong></div>`;
+}
+
+document.addEventListener?.('input',()=>{rememberPanelDraft();});
+if(typeof window!=='undefined')window.setInterval(()=>{if(activeTab==='events')previewEventDraft();},1000);
+// END RELEASE31
 /* Monthly mission editor. No changes to legacy approval / point handlers. */
 let missionMonth = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit'}).format(new Date());
 let missionDraft = [], missionRevision = 0, missionLocked = false, missionLoading = false, missionBusy = false;
@@ -1582,9 +1698,9 @@ async function savePublishedMissionLink(prefix){
 }
 function renderMissions(){
  const disabled=missionBusy||missionLoading?'disabled':'';
- return `<div class="container adminWrap"><div class="adminPanel"><div class="adminPanelTitle">Missioni mensili</div><p class="adminHint">Aggiungi le promozioni dalla loro pagina con la spunta “Aggiungi a una missione”. Qui scrivi le descrizioni e controlli il riepilogo. Tutti i requisiti vanno completati nello stesso giorno, con lo stesso account, dopo la convalida staff.</p><div class="formRow2"><label><span class="fieldLabel">Mese delle missioni</span><input type="month" class="adminInput" min="${currentMissionMonth()}" value="${escapeHtml(missionMonth)}" ${disabled} onchange="loadMissionMonth(this.value,true)"></label><div class="buttonRow"><button class="adminBtn secondary" ${disabled} onclick="loadMissionMonth()">Ricarica dal server</button><button class="adminBtn secondary" ${disabled} onclick="restoreMissionDraft()">Riprendi bozza locale</button><button class="adminBtn secondary" ${disabled} onclick="setTab('managePromos')">Vai alle promozioni →</button></div></div>${missionError?`<div class="statusNote" role="status">${escapeHtml(missionError)}</div>`:''}${missionRetired.length?`<div class="statusNote">Missioni ritirate: ${missionRetired.map(m=>escapeHtml(m.title)).join(', ')}. Risultati e livelli già ottenuti sono conservati.</div>`:''}${missionLocked?'<div class="statusNote">I tentativi sono iniziati: le missioni pubblicate mantengono i loro requisiti. Puoi eliminarle e crearne di nuove negli spazi liberi, anche questo mese. Le nuove missioni partono da zero; si conservano soltanto i completamenti e i livelli ottenuti.</div>':''}</div>
- <div class="missionStaffGrid">${missionDraft.map((m,i)=>`<div class="adminPanel"><div class="adminPanelTitle">Missione ${i+1}</div>${missionPublishedIds.includes(m.id)?`<button type="button" class="adminBtn danger" ${disabled||!missionRetirementReady?'disabled':''} onclick="deletePublishedMission(${i})">Elimina missione</button>`:''}<label><span class="fieldLabel">Descrizione visibile nell’app</span><textarea id="missionDesc${i}" oninput="rememberMissionDraft()" class="adminTextarea" maxlength="1200" ${disabled} placeholder="Spiega cosa deve fare il cliente, ad esempio due crêpe e una vaschetta nello stesso giorno.">${escapeHtml(m.description)}</textarea></label><div class="fieldLabel">Promozioni collegate (${m.requirements.length})</div>${m.requirements.length?m.requirements.map((r,j)=>`<div class="missionSummaryRow"><b>${escapeHtml(r.label)}</b><label><span class="fieldLabel">Quantità</span><input class="adminInput" id="missionSummaryQty${i}_${j}" oninput="rememberMissionDraft()" type="number" min="1" max="20" step="1" ${disabled||!missionRulesEditable(i)?'disabled':''} value="${r.quantity}"></label><button type="button" class="adminBtn secondary" ${disabled||!missionRulesEditable(i)?'disabled':''} onclick="removeMissionRequirement(${i},${j})">Rimuovi</button></div>`).join(''):'<p class="adminHint">Spazio libero per una nuova missione. Aggiungi le promo dalla pagina Promozioni, poi scrivi la descrizione e salva. Parte da zero alla pubblicazione.</p>'}</div>`).join('')}</div>
- <div class="adminPanel"><div class="buttonRow"><button class="adminBtn secondary" ${disabled} onclick="saveMissionDraft()">Salva bozza sul dispositivo</button><button class="adminBtn" ${disabled||!missionBackend?'disabled':''} onclick="publishMissionMonth()">${missionBusy?'Salvo…':'Salva missioni sul server'}</button></div><p class="adminHint">Se manca una descrizione, i collegamenti restano in bozza. Il salvataggio sul server li rende disponibili nell’app. Ogni 3 missioni completate si sale di livello; il saldo punti resta indipendente.</p></div></div>`;
+ return `<div class="container adminWrap"><div class="adminPanel"><div class="adminPanelTitle">Missioni mensili</div><div class="formRow2"><label><span class="fieldLabel">Mese delle missioni</span><input type="month" class="adminInput" min="${currentMissionMonth()}" value="${escapeHtml(missionMonth)}" ${disabled} onchange="loadMissionMonth(this.value,true)"></label><div class="buttonRow"><button class="adminBtn secondary" ${disabled} onclick="loadMissionMonth()">Ricarica dal server</button><button class="adminBtn secondary" ${disabled} onclick="restoreMissionDraft()">Riprendi bozza locale</button><button class="adminBtn secondary" ${disabled} onclick="setTab('managePromos')">Vai alle promozioni →</button></div></div>${missionError?`<div class="statusNote" role="status">${escapeHtml(missionError)}</div>`:''}${missionRetired.length?`<div class="statusNote">Missioni ritirate: ${missionRetired.map(m=>escapeHtml(m.title)).join(', ')}. Risultati e livelli già ottenuti sono conservati.</div>`:''}${missionLocked?'<div class="statusNote">I tentativi sono iniziati: le missioni pubblicate mantengono i loro requisiti. Puoi eliminarle e crearne di nuove negli spazi liberi, anche questo mese. Le nuove missioni partono da zero; si conservano soltanto i completamenti e i livelli ottenuti.</div>':''}</div>
+ <div class="missionStaffGrid">${missionDraft.map((m,i)=>`<div class="adminPanel"><div class="adminPanelTitle">Missione ${i+1}</div>${missionPublishedIds.includes(m.id)?`<button type="button" class="adminBtn danger" ${disabled||!missionRetirementReady?'disabled':''} onclick="deletePublishedMission(${i})">Elimina missione</button>`:''}<label><span class="fieldLabel">Descrizione visibile nell’app</span><textarea id="missionDesc${i}" oninput="rememberMissionDraft()" class="adminTextarea" maxlength="1200" ${disabled} placeholder="Spiega cosa deve fare il cliente, ad esempio due crêpe e una vaschetta nello stesso giorno.">${escapeHtml(m.description)}</textarea></label><div class="fieldLabel">Promozioni collegate (${m.requirements.length})</div>${m.requirements.length?m.requirements.map((r,j)=>`<div class="missionSummaryRow"><b>${escapeHtml(r.label)}</b><label><span class="fieldLabel">Quantità</span><input class="adminInput" id="missionSummaryQty${i}_${j}" oninput="rememberMissionDraft()" type="number" min="1" max="20" step="1" ${disabled||!missionRulesEditable(i)?'disabled':''} value="${r.quantity}"></label><button type="button" class="adminBtn secondary" ${disabled||!missionRulesEditable(i)?'disabled':''} onclick="removeMissionRequirement(${i},${j})">Rimuovi</button></div>`).join(''):''}</div>`).join('')}</div>
+ <div class="adminPanel"><div class="buttonRow"><button class="adminBtn secondary" ${disabled} onclick="saveMissionDraft()">Salva bozza sul dispositivo</button><button class="adminBtn" ${disabled||!missionBackend?'disabled':''} onclick="publishMissionMonth()">${missionBusy?'Salvo…':'Salva missioni sul server'}</button></div></div></div>`;
 }
 
 
@@ -1632,7 +1748,7 @@ let promotions = [];
 let totalCount = 0;
 let focusMode = false;
 let activeTab = (localStorage.getItem("kiosk_tab") || "promo");
-if(!["promo","rewards","users","managePromos","manageRewards","manageNews","notices","appearance","images","missions"].includes(activeTab)) activeTab = "promo";
+if(!["promo","rewards","users","managePromos","manageRewards","manageNews","notices","appearance","events","images","missions"].includes(activeTab)) activeTab = "promo";
 let pendingPromoIds = new Set();
 let pendingRewardIds = new Set();
 let online = true;
@@ -1809,7 +1925,7 @@ function isUsersSearchFocused(){
   return activeTab === "users" && document.activeElement && document.activeElement.id === "usersSearchInput";
 }
 function isManagementTab(){
-  return ["managePromos","manageRewards","manageNews","notices","appearance","images","missions"].includes(activeTab);
+  return ["managePromos","manageRewards","manageNews","notices","appearance","events","images","missions"].includes(activeTab);
 }
 function isFormControlFocused(){
   const el = document.activeElement;
@@ -1994,6 +2110,7 @@ async function loadPromotions(){
     throw new Error("Impossibile caricare promotions.json (" + res.status + "). URL: https://cbgwfngseoppybsbbwwo.supabase.co/storage/v1/object/public/config/promotions.json. Risposta: " + txt.slice(0,120));
   }
   promotions = await res.json();
+  await loadPromoCapacities();
 }
 
 function makeId(prefix="item"){
@@ -2013,7 +2130,7 @@ function normalizeDateInput(v){
 function dateInputToMs(v){
   const s = String(v || "").trim();
   if(!s) return undefined;
-  const t = Date.parse(romeDateTime(s + "T00:00"));
+  const t = Date.parse(romeDateTime(s.includes("T") ? s : s + "T00:00"));
   return Number.isFinite(t) ? t : undefined;
 }
 function normalizeNullableDate(v){
@@ -2068,13 +2185,15 @@ async function addManagedPromo(){
   const fromRaw = readVal("admPromoFrom");
   const toRaw = readVal("admPromoTo");
   const badge = readVal("admPromoBadge");
+  const limitRaw = readVal("admPromoLimit"),stockLimit = limitRaw === "" ? null : Number(limitRaw);
+  if(stockLimit!==null && (!Number.isSafeInteger(stockLimit)||stockLimit<1||stockLimit>100000)){showToast("Disponibilità: scegli un intero da 1 a 100000, oppure lascia vuoto.","bad");return;}
   const priceLabel = readVal("admPromoPrice");
   const missionPreset = readVal("admPromoPreset").split(':');
   const missionSource = missionPreset[0]==='saved' ? promoPresets[Number(missionPreset[1])] : missionPreset[0]==='live' ? promotions[Number(missionPreset[1])] : null;
   const missionModelId = missionPreset[0]==='saved' ? missionSource?.id : missionSource?.missionModelId;
   const wantsPush = !!document.getElementById("admPromoPush")?.checked;
   let savingsCents,pushOptions,promoMissionLink;
-  try { promoMissionLink=readMissionLink('promoMissionNew');savingsCents=readSavingsCents();pushOptions=wantsPush?readPushOptions('promo',fromRaw?romeDateTime(fromRaw+'T00:00'):undefined,toRaw?romeDateTime(toRaw+'T00:00'):undefined):null; } catch(e){showToast(e.message,'bad');return;}
+  try { promoMissionLink=readMissionLink('promoMissionNew');savingsCents=readSavingsCents();pushOptions=wantsPush?readPushOptions('promo',fromRaw?romeDateTime(fromRaw.includes('T')?fromRaw:fromRaw+'T00:00'):undefined,toRaw?romeDateTime(toRaw.includes('T')?toRaw:toRaw+'T00:00'):undefined):null; } catch(e){showToast(e.message,'bad');return;}
   const now = Date.now();
 
   if(!title){
@@ -2092,6 +2211,8 @@ async function addManagedPromo(){
 
   const next = {
     priceLabel,
+    stockLimit: stockLimit || undefined,
+    showCountdown: !!document.getElementById("admPromoCountdown")?.checked,
     missionModelId,
     savingsCents,
     id: "p" + Math.random().toString(36).slice(2, 7),
@@ -2112,8 +2233,8 @@ async function addManagedPromo(){
     days,
     image_url: imageUrl || null,
     icon_url: imageUrl || null,
-    active_from: normalizeDateInput(fromRaw) || null,
-    active_to: normalizeDateInput(toRaw) || null,
+    active_from: fromRaw && fromRaw.includes("T") ? romeDateTime(fromRaw) : normalizeDateInput(fromRaw) || null,
+    active_to: toRaw && toRaw.includes("T") ? romeDateTime(toRaw) : normalizeDateInput(toRaw) || null,
     created_at: new Date(now).toISOString()
   };
 
@@ -2124,9 +2245,13 @@ async function addManagedPromo(){
 
   try{
     await loadPromotions();
+    if(stockLimit!==null){const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:next.id,p_limit:stockLimit,p_active:false});if(error)throw error;}
     promotions = [next, ...(promotions || [])];
     await savePromotions();
     published = true;
+    clearPanelDraft('managePromos');
+    if(stockLimit!==null){const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:next.id,p_limit:stockLimit,p_active:true});if(error){actionFeedback='Promozione salvata ma disponibilità non attivata: usa Salva disponibilità nella lista.';throw error;}}
+    await loadPromoCapacities();
     let savingsWarning='';
     {const {error}=await sb.rpc('set_promo_savings',{p_promo_id:next.id,p_cents:savingsCents});if(error)savingsWarning=' Attenzione: risparmio non collegato al conteggio. Usa Salva risparmio sulla promo pubblicata per riprovare.';}
 
@@ -2174,6 +2299,9 @@ async function removeManagedPromo(id){
     const again=await sb.rpc('staff_promo_mission_impact',{p_promo_id:String(id)});if(again.error)throw again.error;
     if(JSON.stringify(again.data)!==JSON.stringify(impact))throw new Error('Le missioni collegate sono cambiate. Riprova per leggere il riepilogo aggiornato.');
     await loadPromotions();
+    const quota=promoCapacities[String(id)];
+    if(capacityLoadError)throw new Error('Impossibile verificare la disponibilità: riprova prima di eliminare.');
+    if(quota){const closed=await sb.rpc('staff_set_promo_capacity',{p_promo_id:String(id),p_limit:quota.total,p_active:false});if(closed.error)throw closed.error;}
     const next=promotions.filter(p=>String(p.id)!==String(id));
     const {error:saveError}=await sb.storage.from('config').upload('promotions.json',new Blob([JSON.stringify(next,null,2)],{type:'application/json'}),{cacheControl:'0',contentType:'application/json',upsert:true});if(saveError)throw saveError;
     removed=true;promotions=next;
@@ -2255,6 +2383,7 @@ function chooseIconUrl(url){
 
   updateImagePreview(iconPickerTarget, cleanUrl);
   if(iconPickerTarget === "themeImage") previewTheme();
+  if(['eventImage','eventOverlayImage'].includes(iconPickerTarget)){rememberEventDraft();previewEventDraft();}
   if(iconPickerTarget === "noticeImage") {const box=document.getElementById("noticeImage_preview");if(box)box.innerHTML=`<img class="noticeMediaPreview" src="${escapeHtml(cleanUrl)}" alt="Anteprima avviso">`;}
   showToast("✅ Immagine selezionata", "ok");
   closeIconPicker();
@@ -2644,7 +2773,7 @@ function renderFlavorDayCard(day){
       </label>
 
       <button type="button" class="adminBtn secondary" id="flavorSavePreset_${safeId}" ${flavorBusy||flavorPresetError?'disabled':''} onclick="saveFlavorPreset('${safeId}')">Salva come modello</button>
-      <p class="adminHint">Salva soltanto questo gusto. Puoi richiamarlo in qualsiasi giorno; un modello selezionato viene aggiornato con lo stesso pulsante.</p>
+      
       <input type="hidden" id="flavorTags_${safeId}" value="${escapeHtml((day.tags || []).join(", "))}">
       <input type="hidden" id="flavorDayLabel_${safeId}" value="${escapeHtml(day.dayLabel || "")}">
     </div>
@@ -2658,9 +2787,7 @@ function renderManageNews(){
     <div class="adminPanel flavorAdminIntro" style="margin-bottom:14px;">
       <div>
         <div class="adminPanelTitle">Calendario gusti</div>
-        <div class="adminHint" style="margin-bottom:0;">
-          Modifica i gusti della settimana e premi Salva calendario per aggiornare l’app.
-        </div>
+        
       </div>
 
       <div class="flavorAdminActions">
@@ -2686,7 +2813,7 @@ function renderManagePromos(){
       : `<span>${escapeHtml(p.icon || "🍦")}</span>`;
     const promoBadge = getPromoBadgeForView(p);
     const badge = promoBadge ? `<div class="promoBadgeMini">${escapeHtml(promoBadge)}</div>` : "";
-    return `<div class="promoListCard">
+    return `<details class="publishedPromo"><summary><b>${escapeHtml(p.title||"Promo")}</b><small>${promoActiveMeta(p)}</small></summary><div class="promoListCard">
       <div class="promoListThumb">${img}</div>
       <div style="min-width:0;">
         <div class="adminItemTitle">${escapeHtml(p.title || "Promo")}</div>
@@ -2694,20 +2821,18 @@ function renderManagePromos(){
         ${badge}
       </div>
       <div class="inlineEdit" style="grid-column:1/-1"><label>Risparmio per riscatto (€)<input class="adminInput" id="publishedSavings${promoIndex}" type="text" inputmode="decimal" value="${escapeHtml(String(Number(p.savingsCents||0)/100))}" ${disabled}></label><button class="adminBtn secondary" ${disabled} onclick="saveManagedPromoSavings(${promoIndex})">Salva risparmio</button></div>
-      ${missionLinkControls('promoMission'+promoIndex,false,p)}
+      ${promoCapacityMarkup(p,promoIndex)}<details class="kioskDetails"><summary>Collegamento alle missioni</summary><div class="detailsBody">${missionLinkControls('promoMission'+promoIndex,false,p)}</div></details>
       <div class="promoActionsMobile">
         <button class="adminBtn danger" ${disabled} onclick="removeManagedPromo('${escapeHtml(p.id)}')">Elimina promo</button>
       </div>
-    </div>`;
+    </div></details>`;
   }).join("") || `<div class="adminEmpty">Nessuna promo nel file promotions.json.</div>`;
 
   return `<div class="container">
     <div class="adminPanel flavorAdminIntro" style="margin-bottom:14px;">
       <div>
         <div class="adminPanelTitle">Gestione promozioni</div>
-        <div class="adminHint" style="margin-bottom:0;">
-          Scegli un modello o crea una promozione. Le foto arrivano dalla tua raccolta di immagini.
-        </div>
+        
       </div>
     </div>
 
@@ -2726,7 +2851,7 @@ function renderManagePromos(){
 
         <div class="formGrid">
           <label><span class="fieldLabel">Scegli una promozione preimpostata</span><select class="adminSelect" id="admPromoPreset" onchange="fillPromoPreset(this.value)">${presetOptions()}</select></label>
-          <div class="formSummary">Scegli un modello, imposta il periodo e pubblica. Puoi attivare più promozioni, una dopo l’altra. I modelli salvati restano disponibili anche quando elimini una promo pubblicata.</div>
+          
           <label>
             <span class="fieldLabel">Titolo</span>
             <input class="adminInput" id="admPromoTitle" placeholder="Es. Crêpe speciale">
@@ -2737,7 +2862,7 @@ function renderManagePromos(){
             <textarea class="adminTextarea" id="admPromoDesc" placeholder="Testo della promozione"></textarea>
           </label>
 
-          <label><span class="fieldLabel">Prezzo / sconto di riferimento (facoltativo)</span><input class="adminInput" id="admPromoPrice" maxlength="80" placeholder="Es. sconto 0,50 €"><small class="adminHint">Promemoria per lo staff. Per mostrarlo ai clienti includilo nella descrizione.</small></label>
+          <label><span class="fieldLabel">Prezzo / sconto di riferimento (facoltativo)</span><input class="adminInput" id="admPromoPrice" maxlength="80" placeholder="Es. sconto 0,50 €"></label>
           <div class="formRow2">
             <label>
               <span class="fieldLabel">Punti assegnati</span>
@@ -2752,11 +2877,11 @@ function renderManagePromos(){
           <div class="formRow2">
             <label>
               <span class="fieldLabel">Dal</span>
-              <input class="adminInput" id="admPromoFrom" type="date">
+              <input class="adminInput" id="admPromoFrom" type="datetime-local">
             </label>
             <label>
-              <span class="fieldLabel">Scadenza (scompare dall’inizio di questo giorno)</span>
-              <input class="adminInput" id="admPromoTo" type="date">
+              <span class="fieldLabel">Fine promozione · ora italiana</span>
+              <input class="adminInput" id="admPromoTo" type="datetime-local">
             </label>
           </div>
 
@@ -2772,6 +2897,8 @@ function renderManagePromos(){
             <input class="promoHiddenInput" id="admPromoImage" value="">
           </div>
 
+          <label><span class="fieldLabel">Disponibilità totale · vuoto = illimitata</span><input class="adminInput" id="admPromoLimit" type="number" min="1" max="100000" step="1" placeholder="Es. 50"></label>
+          <label class="checkLine"><input type="checkbox" id="admPromoCountdown" checked>Mostra conto alla rovescia</label>
           <label>
             <span class="fieldLabel">Badge opzionale</span>
             <select class="adminSelect" id="admPromoBadge">
@@ -2780,10 +2907,9 @@ function renderManagePromos(){
             </select>
           </label>
 
-          <label><span class="fieldLabel">Risparmio per riscatto (€)</span><input class="adminInput" id="admPromoSavings" type="number" min="0" max="1000" step="0.01" value="0"><small class="adminHint">Importo effettivamente risparmiato, conteggiato dopo la convalida. Non è il prezzo del prodotto. Si conteggia solo nelle richieste della nuova versione dell’app.</small></label>
-          ${missionLinkControls('promoMissionNew',true)}
-          ${pushOptionsMarkup('promo')}
-          <label class="checkLine"><input type="checkbox" id="admPromoPush">Invia una notifica quando pubblico</label>
+          <label><span class="fieldLabel">Risparmio per riscatto (€)</span><input class="adminInput" id="admPromoSavings" type="number" min="0" max="1000" step="0.01" value="0"></label>
+          <details class="kioskDetails"><summary>Collegamento alle missioni</summary><div class="detailsBody">${missionLinkControls('promoMissionNew',true)}</div></details>
+          <details class="kioskDetails"><summary>Notifica</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="admPromoPush">Attiva notifica</label>${pushOptionsMarkup('promo')}</div></details>
           <div class="statusNote">${escapeHtml(pushStatus.message)}</div>
           <div class="buttonRow"><button class="adminBtn" ${disabled} onclick="addManagedPromo()">${managerBusy ? "Salvo..." : "Pubblica promozione"}</button><button class="adminBtn secondary" ${disabled} onclick="savePromoPreset()">Salva come modello</button></div>
         </div>
@@ -2834,7 +2960,7 @@ function renderManageRewards(){
     <div class="adminGrid">
       <div class="adminPanel">
         <div class="adminPanelTitle">Nuovo premio</div>
-        <div class="adminHint">Salva nella tabella <b>loyalty_rewards</b>. L'app profilo mostrerà i premi attivi.</div>
+        
         <div class="formGrid">
           <label><span class="fieldLabel">Titolo</span><input class="adminInput" id="admRewardTitle" placeholder="Es. Vaschetta omaggio"></label>
           <label><span class="fieldLabel">Descrizione</span><textarea class="adminTextarea" id="admRewardDesc" placeholder="Descrizione premio"></textarea></label>
@@ -2991,6 +3117,7 @@ async function startDashboard(){
   loadRewards();
   loadActivityStats(true);
   if(activeTab === "users") loadUsers(true);
+  if(activeTab === "events") void loadEventSettings().then(()=>renderAll(true));
   if(activeTab === "images") void refreshMedia();
   if(activeTab === "missions") void loadMissionMonth(missionMonth,true);
   if(activeTab === "managePromos"){await fetchMissionMonth(missionMonth,true).catch(e=>{missionError=e.message;});renderAll(true);}
@@ -3142,7 +3269,9 @@ async function rejectReward(id, title=""){
 }
 
 function setTab(tab){
+  rememberPanelDraft();rememberEventDraft();
   rememberMissionDraft();
+  if(tab==='events'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);loadEventSettings().then(()=>renderAll(true));return;}
   if(tab==='missions'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);void loadMissionMonth(missionMonth,true);return;}
   if(tab==='images'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);renderAll(true);void refreshMedia();return;}
   actionFeedback = "";
@@ -3201,9 +3330,10 @@ function renderDashboard(data){
     ["users", "Utenti"],
     ["managePromos", "Promozioni"],
     ["manageRewards", "Premi"],
-    ["manageNews", "Novità / calendario gusti"],
+    ["manageNews", "Calendario gusti"],
     ["notices", "Avvisi"],
-    ["appearance", "Aspetto app"],
+    ["appearance", "Tema generale"],
+    ["events", "Eventi e decorazioni"],
     ["images", "Immagini"],
     ["missions", "Missioni mensili"]
   ];
@@ -3228,7 +3358,7 @@ function renderDashboard(data){
 
   const activityCard = `<div class="container" id="activityCard"><div class="card chartShell"><div class="promo">Riepilogo convalide</div><div class="usageLead">Promo giornaliere convalidate e annullate • ultimi 7 giorni</div><div class="activityGridPro">${(activityStats.ready?activityStats.days:[]).map(d=>{ const total=Number(d.approved||0)+Number(d.canceled||0); const okPct=total?Math.round((Number(d.approved||0)/total)*100):0; return `<div class="activityDayCard"><div class="activityTop"><div><div class="activityDate">${escapeHtml(d.label)}</div><div class="activityLabel">Riepilogo giorno</div></div><div class="activityTotal">Totale ${total}</div></div><div class="activityCounts"><div class="activityCountBox ok"><b>${Number(d.approved||0)}</b><span>Convalidate</span></div><div class="activityCountBox bad"><b>${Number(d.canceled||0)}</b><span>Annullate</span></div></div><div class="activityBar" title="${okPct}% convalidate"><div class="activityBarFill" style="width:${okPct}%"></div></div>${total===0?`<div class="activityEmptyNote">Nessuna richiesta in questa data.</div>`:""}</div>`; }).join("") || `<div class="emptyBox">Caricamento riepilogo...</div>`}</div></div></div>`;
 
-  const main = activeTab==="missions" ? renderMissions() : activeTab==="images" ? renderMediaLibrary() : activeTab==="notices" ? renderNotices() : activeTab==="appearance" ? renderAppearance() : activeTab==="users"
+  const main = activeTab==="events" ? renderEvents() : activeTab==="missions" ? renderMissions() : activeTab==="images" ? renderMediaLibrary() : activeTab==="notices" ? renderNotices() : activeTab==="appearance" ? renderAppearance() : activeTab==="users"
     ? usersList
     : activeTab==="rewards"
       ? rewardsList
@@ -3240,7 +3370,7 @@ function renderDashboard(data){
             ? renderManageNews()
             : promoList;
 
-  const title = activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Aspetto dell’app" : activeTab==="users"
+  const title = activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Aspetto dell’app" : activeTab==="users"
     ? "Gestione utenti"
     : activeTab==="rewards"
       ? "Premi in attesa"
@@ -3252,8 +3382,10 @@ function renderDashboard(data){
             ? "Gestione novità"
             : "Convalide in attesa";
   const showActivity = activeTab === "promo" || activeTab === "rewards" || activeTab === "users";
-  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${tabs}${kbdHint}${errText}</div>${main}${showActivity ? activityCard : ""}`;
+  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
+  restorePanelDraft();
   if(activeTab === "appearance") previewTheme();
+  if(activeTab === "events") previewEventDraft();
   if(activeTab === "users") setTimeout(filterUserRowsInDom, 0);
 }
 
