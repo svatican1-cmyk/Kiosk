@@ -3409,7 +3409,7 @@ async function loadRewards(){
           lastError = expErr.message || String(expErr);
         }else{
           // notify clients so they can close pending UI
-          for(const rid of expireIds){ await sendRedemptionUpdate(rid, "expired"); }
+          for(const rid of ids){ await sendRedemptionUpdate(rid, "expired"); }
         }
       }
     }
