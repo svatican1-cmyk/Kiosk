@@ -1,0 +1,6 @@
+Mediabunny 1.66.5, unmodified, MPL-2.0.
+Bundled into ../video-converter-v1.js.
+Original corresponding source included in mediabunny-1.66.5-source.tar.gz.
+Upstream: https://github.com/Vanilagy/mediabunny
+To rebuild: npm install --prefix /tmp/gelato-video-tools --ignore-scripts --save-exact mediabunny@1.66.5
+NODE_PATH=/tmp/gelato-video-tools/node_modules ./node_modules/.bin/esbuild kiosk/video-converter-src.js --bundle --platform=browser --format=iife --global-name=GelatoVideoConverter --target=es2022 --minify --legal-comments=eof --outfile=kiosk/video-converter-v1.js
