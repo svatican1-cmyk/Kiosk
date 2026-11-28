@@ -1226,6 +1226,8 @@ input.adminInput[type="range"]:focus-visible{outline:2px solid #c5a6ef;outline-o
 .serverEventPanel{margin-bottom:24px}.serverEventHeading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}.serverEventHeading .adminPanelTitle{margin-bottom:5px}.serverEventHeading small,.serverEventRow small{display:block;color:#b7b7c2;font-size:12px;line-height:1.6}.serverEventList{display:grid;gap:12px}.serverEventRow{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#1c1c20;border:1px solid #454550;border-radius:14px;padding:16px}.serverEventRow strong{font-size:17px;overflow-wrap:anywhere}.serverEventStatus{display:inline-block;padding:4px 8px;margin:0 8px;border:1px solid #67517d;border-radius:9px;color:#eadcff;font-size:12px}.serverEventRow .buttonRow{flex-wrap:wrap}.serverEventRow>div:first-child{min-width:0}.eventPreviewSurface{position:relative;isolation:isolate;overflow:hidden}.eventPreviewSurface>:not(.eventPreviewBackground){position:relative;z-index:1}.eventPreviewBackground{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}.eventPreviewBackground>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:var(--event-background-opacity,.3);filter:blur(var(--event-background-blur,2px));transform:scale(1.04)}.eventPreviewBackground>span{position:absolute;inset:0;background:linear-gradient(145deg,#fffaf31a,#fffaf366)}.eventPreviewPromo{padding:0;min-height:0}.eventPreviewPromoCopy{padding:16px 18px 20px;color:#49371b}.eventPreviewPromoCopy>small{font-size:11px;color:#79614c}.eventPreviewPromoCopy>strong{display:block;font-size:19px;margin-top:12px}.eventPreviewPromoCopy>p{font-size:12px;line-height:1.6;margin-top:12px}.eventPreviewPromoCopy>.eventPreviewPromoAction{margin:12px 0 0}
 @media(max-width:600px){.serverEventRow{display:block}.serverEventRow .buttonRow{margin-top:14px}.serverEventStatus{margin-left:0;margin-top:5px}.serverEventRow strong{display:block}.serverEventPanel{margin-bottom:18px}}
 
+.eventAppPreview{position:relative;isolation:isolate;overflow:hidden}.eventAppPreview>:not(.eventPreviewPageBackground){position:relative;z-index:1}.eventPreviewPageBackground{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}.eventPreviewPageBackground img{width:100%;height:100%;object-fit:cover;opacity:var(--event-background-opacity,.16);filter:blur(var(--event-background-blur,14px));transform:scale(1.04)}.eventPreviewCard .eventPreviewClock{font-size:22px;font-weight:850;line-height:1.25}.eventPreviewCard strong{font-size:20px}
+
 </style>
 </head>
 <body>
@@ -1385,33 +1387,8 @@ const THEME_PRESETS=[
   {name:'Autunno',backgroundColor:'#ffeddc',backgroundColor2:'#f4e5ef',accentColor:'#d59a48'},
   {name:'Feste',backgroundColor:'#e8f3e7',backgroundColor2:'#ffedeb',accentColor:'#d7786e'}
 ];
-function renderAppearance(){
-  const t=themeConfig?.enabled!==false && themeConfig?.endsAt?themeConfig:THEME_PRESETS[0];
-  return `<div class="container"><div class="workGrid"><div class="adminPanel"><div class="adminPanelTitle">Aspetto dell’app</div>${experienceLoadError?`<div class="feedback problem">${escapeHtml(experienceLoadError)}</div>`:''}<div class="formGrid">
-    <label><span class="fieldLabel">Parti da un tema</span><select class="adminSelect" onchange="applyThemePreset(this.value)"><option value="">Personalizzato / scegli…</option>${THEME_PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('')}</select></label>
-    <label><span class="fieldLabel">Nome evento</span><input class="adminInput" id="themeName" maxlength="80" value="${escapeHtml(t.name||'')}" oninput="previewTheme()"></label>
-    <div class="colorRow"><label><span class="fieldLabel">Colore iniziale</span><input id="themeColor" type="color" value="${safeHex(t.backgroundColor,'#fff8ef')}" oninput="previewTheme()"></label><label><span class="fieldLabel">Colore finale</span><input id="themeColor2" type="color" value="${safeHex(t.backgroundColor2||t.backgroundColor,'#fff8ef')}" oninput="previewTheme()"></label><label><span class="fieldLabel">Accento</span><input id="themeAccent" type="color" value="${safeHex(t.accentColor,'#fbbf24')}" oninput="previewTheme()"></label></div>
-    <label><span class="fieldLabel">Direzione sfumatura</span><input class="adminInput" id="themeAngle" type="range" min="0" max="360" value="${Number(t.gradientAngle)||135}" oninput="previewTheme()"></label>
-    <label><span class="fieldLabel">Frase evento (facoltativa)</span><input class="adminInput" id="themeBanner" maxlength="240" value="${escapeHtml(t.banner||'')}" oninput="previewTheme()"></label>
-    <label><span class="fieldLabel">Sfondo</span><input type="file" class="adminInput" accept="image/png,image/jpeg,image/webp" onchange="uploadThemeImage(this)"></label>
-    <input type="hidden" id="themeImage" value="${escapeHtml(t.backgroundImage||'')}"><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('themeImage')">Scegli immagine già caricata</button><button class="adminBtn danger" onclick="document.getElementById('themeImage').value='';previewTheme()">Rimuovi sfondo</button></div>
-    <div class="formRow2"><label><span class="fieldLabel">Sfocatura (0–32)</span><input class="adminInput" id="themeBlur" type="range" min="0" max="32" value="${Number(t.blur??14)}" oninput="previewTheme()"></label><label><span class="fieldLabel">Intensità immagine (0–30%)</span><input class="adminInput" id="themeOpacity" type="range" min="0" max="30" value="${Math.round(Number(t.imageOpacity??.16)*100)}" oninput="previewTheme()"></label></div>
-    <div class="formRow2"><label><span class="fieldLabel">Da (vuoto = subito)</span><input class="adminInput" id="themeStart" type="datetime-local" value="${localDateValue(t.startsAt)}"></label><label><span class="fieldLabel">Fino a</span><input class="adminInput" id="themeEnd" type="datetime-local" value="${localDateValue(t.endsAt||new Date(Date.now()+7*86400000).toISOString())}"></label></div>
-    <div class="buttonRow"><button class="adminBtn" ${experienceBusy||experienceLoadError?'disabled':''} onclick="saveAppearance()">Pubblica tema</button><button class="adminBtn secondary" ${experienceBusy?'disabled':''} onclick="resetAppearance()">Torna al tema normale</button></div>${feedbackMarkup()}</div></div>
-    <div class="adminPanel"><div class="adminPanelTitle">Anteprima dei colori</div><div class="themePreview" id="themePreview"><div class="previewPhoto" id="themePreviewPhoto"></div><small>GELATO CLUB</small><strong>Ciao, Raffaele!</strong><div id="themePreviewBanner"></div><div class="previewCard">La tua tessera · <b>1 punto</b><br><small>Scopri i tuoi premi →</small></div><div class="previewCard">Le promo del momento</div><div id="themePreviewAccent" class="previewCard">Un gelato, una sorpresa.</div></div></div></div></div>`;
-}
+function renderAppearance(){return renderEvents();}
 function safeHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value))?value:fallback;}
-function themeDraft(){return {version:1,name:readVal('themeName'),backgroundColor:readVal('themeColor'),backgroundColor2:readVal('themeColor2'),accentColor:readVal('themeAccent'),gradientAngle:readNum('themeAngle',135),banner:readVal('themeBanner'),backgroundImage:readVal('themeImage')||undefined,blur:readNum('themeBlur',14),imageOpacity:readNum('themeOpacity',16)/100};}
-function previewTheme(){const t=themeDraft(),el=document.getElementById('themePreview');if(!el)return;el.style.background=`linear-gradient(${t.gradientAngle}deg,${t.backgroundColor},${t.backgroundColor2})`;const photo=document.getElementById('themePreviewPhoto');photo.style.backgroundImage=t.backgroundImage?`url(${JSON.stringify(t.backgroundImage)})`:'';photo.style.filter=`blur(${t.blur}px)`;photo.style.opacity=t.imageOpacity;document.getElementById('themePreviewBanner').textContent=t.banner;document.getElementById('themePreviewAccent').style.borderBottom=`4px solid ${t.accentColor}`;}
-function applyThemePreset(index){const p=THEME_PRESETS[Number(index)];if(index===''||!p)return;for(const [id,key]of [['themeName','name'],['themeColor','backgroundColor'],['themeColor2','backgroundColor2'],['themeAccent','accentColor']])document.getElementById(id).value=p[key];previewTheme();}
-async function uploadThemeImage(input){
-  const file=input.files?.[0];if(!file||experienceBusy)return;
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showToast('Scegli JPG, PNG o WebP fino a 5 MB.','bad');input.value='';return;}
-  experienceBusy=true;
-  try{if(!staffVerified)throw new Error('Accedi come staff.');const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path='app-theme-'+crypto.randomUUID()+'.'+ext;const{error}=await sb.storage.from('icons').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;document.getElementById('themeImage').value=publicIconUrl(path);previewTheme();showToast('Immagine caricata. Premi Pubblica tema per applicarla.','ok');}catch(e){showToast('Caricamento non riuscito: '+e.message,'bad');}finally{experienceBusy=false;}
-}
-async function saveAppearance(){if(experienceBusy||experienceLoadError)return;try{const t={...themeDraft(),startsAt:isoInput('themeStart'),endsAt:isoInput('themeEnd')};validateWindow(t.startsAt,t.endsAt);experienceBusy=true;await writeConfigFile('app-appearance.json',t);clearPanelDraft('appearance');themeConfig=t;actionFeedback='Tema pubblicato. Home e Profilo lo ricevono entro circa un minuto; alla scadenza torna il tema normale.';showToast('Tema pubblicato','ok');experienceBusy=false;renderAll(true);}catch(e){showToast(e.message,'bad');}finally{experienceBusy=false;}}
-async function resetAppearance(){if(experienceBusy||!confirm('Ripristinare i colori normali dell’app?'))return;experienceBusy=true;try{await writeConfigFile('app-appearance.json',{version:1,enabled:false});themeConfig={version:1,enabled:false};actionFeedback='Tema normale ripristinato.';experienceBusy=false;renderAll(true);}catch(e){showToast(e.message,'bad');}finally{experienceBusy=false;}}
 function presetOptions(){return `<option value="">Nuova promozione / campi vuoti</option>${promoPresets.length?`<optgroup label="Modelli salvati">${promoPresets.map((p,i)=>`<option value="saved:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}${promotions.length?`<optgroup label="Riprendi una promozione esistente">${promotions.map((p,i)=>`<option value="live:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}`;}
 function fillPromoPreset(value){
   const [source,index]=value.split(':'),p=source==='saved'?promoPresets[Number(index)]:source==='live'?promotions[Number(index)]:null;
@@ -1499,27 +1476,31 @@ function promoCapacityMarkup(p,index){
 function panelDraftKey(tab){return 'gelato-kiosk-panel-v31:'+tab;}
 function rememberPanelDraft(){
  if(!document.querySelectorAll)return;
- if(!['managePromos','appearance'].includes(activeTab))return;
+ if(!['managePromos'].includes(activeTab))return;
  const values={};for(const e of document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]'))if(!['file','password'].includes(e.type)&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity'))values[e.id]={value:e.value,checked:e.checked};
  try{localStorage.setItem(panelDraftKey(activeTab),JSON.stringify(values));}catch{}
 }
 function restorePanelDraft(){
- if(!['managePromos','appearance'].includes(activeTab))return;
+ if(!['managePromos'].includes(activeTab))return;
  try{const values=JSON.parse(localStorage.getItem(panelDraftKey(activeTab))||'null');if(!values)return;for(const [id,v]of Object.entries(values)){const e=document.getElementById(id);if(e&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity')&&e.type!=='file'&&e.type!=='password'){e.value=v.value;if(e.type==='checkbox')e.checked=!!v.checked;}}}catch{}
 }
 function clearPanelDraft(tab){try{localStorage.removeItem(panelDraftKey(tab));}catch{}}
 function eventDraftKey(){return 'gelato-event-draft-v1:'+(eventEditId||'new');}
 function eventDraft(){
- const values={};for(const id of ['eventTitle','eventPublish','eventStart','eventEnd','eventImage','eventTextColor','eventBackgroundOpacity','eventBackgroundBlur'])values[id]=readVal(id);
- values.enabled=!!document.getElementById('eventEnabled')?.checked;
+ const values={};for(const id of ['eventTitle','eventPublish','eventStart','eventEnd','eventImage','eventTextColor','eventBackgroundOpacity','eventBackgroundBlur','eventThemeColor','eventThemeColor2','eventThemeAccent','eventThemeAngle','eventThemeImage','eventThemeBlur','eventThemeOpacity'])values[id]=readVal(id);
+ values.enabled=!!document.getElementById('eventEnabled')?.checked;values.themeEnabled=!!document.getElementById('eventThemeEnabled')?.checked;
  values.promos=Array.from(document.getElementById('eventPromos')?.querySelectorAll('input[type="checkbox"]:checked')||[]).map(o=>o.value);return values;
 }
 function refreshEventPromoCount(){const count=document.getElementById('eventPromoCount');if(count)count.textContent=String(eventDraft().promos.length);}
-function rememberEventDraft(){if(activeTab!=='events'||!document.getElementById('eventTitle'))return;refreshEventPromoCount();try{localStorage.setItem(eventDraftKey(),JSON.stringify(eventDraft()));}catch{}}
+function rememberEventDraft(){if(!['events','appearance'].includes(activeTab)||!document.getElementById('eventTitle'))return;refreshEventPromoCount();try{localStorage.setItem(eventDraftKey(),JSON.stringify(eventDraft()));}catch{}}
+function eventThemeDefaults(e){
+ const t=e?.theme||(typeof themeConfig!=='undefined'&&themeConfig?.enabled!==false?themeConfig:null)||(typeof THEME_PRESETS!=='undefined'?THEME_PRESETS[0]:{});
+ return {themeEnabled:e?.theme?.enabled!==false,eventThemeColor:safeHex(t.backgroundColor,'#fff8ef'),eventThemeColor2:safeHex(t.backgroundColor2||t.backgroundColor,'#fff8ef'),eventThemeAccent:safeHex(t.accentColor,'#fbbf24'),eventThemeAngle:t.gradientAngle??135,eventThemeImage:t.backgroundImage||'',eventThemeBlur:t.blur??14,eventThemeOpacity:Math.round((t.imageOpacity??.16)*100)};
+}
 function eventForm(){
- try{const draft=JSON.parse(localStorage.getItem(eventDraftKey())||'null');if(draft)return {...draft,eventTextColor:safeHex(draft.eventTextColor,'#563672'),eventBackgroundOpacity:draft.eventBackgroundOpacity??draft.eventOverlayOpacity??30,eventBackgroundBlur:draft.eventBackgroundBlur??2,promos:Array.isArray(draft.promos)?draft.promos.map(String):[]};}catch{}
- const e=eventItems.find(x=>x.id===eventEditId);
- return {eventTitle:e?.title||'',eventPublish:localDateValue(e?.publishedAt),eventStart:localDateValue(e?.startsAt),eventEnd:localDateValue(e?.endsAt),eventImage:e?.imageUrl||'',eventTextColor:safeHex(e?.textColor,'#563672'),eventBackgroundOpacity:Math.round((e?.backgroundOpacity??e?.decoration?.opacity??.3)*100),eventBackgroundBlur:e?.backgroundBlur??2,enabled:e?.enabled!==false,promos:(e?.promoIds||[]).map(String)};
+ const e=eventItems.find(x=>x.id===eventEditId),defaults=eventThemeDefaults(e);
+ try{const draft=JSON.parse(localStorage.getItem(eventDraftKey())||'null');if(draft)return {...defaults,...draft,eventTextColor:safeHex(draft.eventTextColor,'#563672'),eventBackgroundOpacity:draft.eventBackgroundOpacity??draft.eventOverlayOpacity??30,eventBackgroundBlur:draft.eventBackgroundBlur??2,promos:Array.isArray(draft.promos)?draft.promos.map(String):[]};}catch{}
+ return {...defaults,eventTitle:e?.title||'',eventPublish:localDateValue(e?.publishedAt),eventStart:localDateValue(e?.startsAt),eventEnd:localDateValue(e?.endsAt),eventImage:e?.imageUrl||'',eventTextColor:safeHex(e?.textColor,'#563672'),eventBackgroundOpacity:Math.round((e?.backgroundOpacity??e?.decoration?.opacity??.3)*100),eventBackgroundBlur:e?.backgroundBlur??2,enabled:e?.enabled!==false,promos:(e?.promoIds||[]).map(String)};
 }
 let eventServerCheckedAt=0;
 async function readServerEvents(){
@@ -1551,23 +1532,35 @@ function eventPromoChoices(f){
  const available=new Map(promotions.map(p=>[String(p.id),p.title]));for(const id of f.promos)if(!available.has(id))available.set(id,'Promozione non più in catalogo');
  return `<details class="kioskDetails"><summary>Promozioni collegate · <span id="eventPromoCount" role="status" aria-live="polite">${f.promos.length}</span></summary><div class="detailsBody"><div id="eventPromos" class="eventPromoChoices" role="group" aria-label="Promozioni collegate">${Array.from(available,([id,title])=>`<label class="checkLine"><input type="checkbox" value="${escapeHtml(id)}" ${f.promos.includes(id)?'checked':''}><span>${escapeHtml(title)}</span></label>`).join('')||'<span>Nessuna promozione in catalogo.</span>'}</div></div></details>`;
 }
+function eventThemeSettings(f){
+ const field=(label,id,type='color',extra='')=>eventField(label,id,type,f[id],extra);
+ return `<details class="kioskDetails" open><summary>Tema collegato · si attiva all’inizio dell’evento</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="eventThemeEnabled" ${f.themeEnabled?'checked':''}>Attiva il tema alla fine del countdown</label><label><span class="fieldLabel">Parti da un tema</span><select class="adminSelect" aria-label="Modello tema collegato" onchange="applyEventThemePreset(this.value)"><option value="">Personalizzato</option>${THEME_PRESETS.map((t,i)=>`<option value="${i}">${escapeHtml(t.name)}</option>`).join('')}</select></label><div class="formRow2">${field('Colore iniziale','eventThemeColor')}${field('Colore finale','eventThemeColor2')}${field('Accento','eventThemeAccent')}</div>${field('Direzione sfumatura','eventThemeAngle','range','min="0" max="360"')}<label><span class="fieldLabel">Carica sfondo del tema</span><input class="adminInput" type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadEventThemeImage(this)"></label><label><span class="fieldLabel">Sfondo del tema</span><input type="hidden" id="eventThemeImage" value="${escapeHtml(f.eventThemeImage)}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventThemeImage')">Scegli sfondo del tema</button><button class="adminBtn secondary" onclick="document.getElementById('eventThemeImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi sfondo del tema</button></div>${field('Sfocatura tema (0–32)','eventThemeBlur','range','min="0" max="32"')}${field('Intensità sfondo tema (0–30%)','eventThemeOpacity','range','min="0" max="30"')}</div></details>`;
+}
+function applyEventThemePreset(index){const p=THEME_PRESETS[Number(index)];if(index===''||!p)return;for(const [id,key]of [['eventThemeColor','backgroundColor'],['eventThemeColor2','backgroundColor2'],['eventThemeAccent','accentColor']]){const e=document.getElementById(id);if(e)e.value=p[key];}rememberEventDraft();previewEventDraft();}
+async function uploadEventThemeImage(input){
+ const file=input.files?.[0];if(!file||eventBusy||!staffVerified)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showToast('Scegli JPG, PNG o WebP fino a 5 MB.','bad');input.value='';return;}
+ rememberEventDraft();const editing=eventEditId;eventBusy=true;
+ try{const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],path='app-theme-'+crypto.randomUUID()+'.'+ext;const{error}=await sb.storage.from('icons').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;const field=document.getElementById('eventThemeImage');if(['events','appearance'].includes(activeTab)&&eventEditId===editing&&field){field.value=publicIconUrl(path);rememberEventDraft();previewEventDraft();showToast('Sfondo caricato. Salva evento e tema per applicarlo.','ok');}else showToast('Sfondo caricato nella raccolta immagini.','ok');}catch(e){showToast('Caricamento non riuscito: '+e.message,'bad');}finally{eventBusy=false;}
+}
+function eventThemePayload(f,startsAt,endsAt){return {version:1,enabled:f.themeEnabled,name:f.eventTitle.trim(),banner:'',startsAt,endsAt,backgroundColor:safeHex(f.eventThemeColor,'#fff8ef'),backgroundColor2:safeHex(f.eventThemeColor2,'#fff8ef'),accentColor:safeHex(f.eventThemeAccent,'#fbbf24'),gradientAngle:Math.max(0,Math.min(360,Number(f.eventThemeAngle)||0)),backgroundImage:safeEventImage(f.eventThemeImage),blur:Math.max(0,Math.min(32,Number(f.eventThemeBlur)||0)),imageOpacity:Math.max(0,Math.min(30,Number(f.eventThemeOpacity)||0))/100};}
 function renderEvents(){
  const f=eventForm(),field=(label,id,type='text',extra='')=>eventField(label,id,type,f[id],extra),missing=eventEditId&&!eventItems.some(e=>e.id===eventEditId);
- return `<div class="container">${serverEventList()}<div class="workGrid"><section class="adminPanel" id="eventEditor" oninput="rememberEventDraft();previewEventDraft()" onchange="rememberEventDraft();previewEventDraft()"><div class="adminPanelTitle">${eventEditId?'Modifica evento':'Nuovo evento'}</div>${missing?'<div class="feedback problem">Questo evento non è più sul server. La bozza è conservata: scegli un altro evento oppure Nuovo evento.</div>':''}<div class="formGrid"><label><span class="fieldLabel">Evento</span><select class="adminSelect" aria-label="Evento da modificare" ${eventBusy?'disabled':''} onchange="selectEvent(this.value)"><option value="">Nuovo evento</option>${missing?`<option selected disabled value="${escapeHtml(eventEditId)}">Evento eliminato dal server</option>`:''}${eventItems.map(e=>`<option value="${escapeHtml(e.id)}" ${e.id===eventEditId?'selected':''}>${escapeHtml(e.title)} · ${eventStatus(e)}</option>`).join('')}</select></label>${field('Titolo','eventTitle','text','maxlength="120"')}${field('Colore testo evento','eventTextColor','color')}<label class="checkLine"><input type="checkbox" id="eventEnabled" ${f.enabled?'checked':''}>Visibile nell’app</label><div class="formRow2">${field('Annuncio da · vuoto = subito','eventPublish','datetime-local')}${field('Inizio evento · ora italiana','eventStart','datetime-local')}${field('Fine evento · ora italiana','eventEnd','datetime-local')}</div><label><span class="fieldLabel">Immagine evento e sfondo dei riquadri</span><input type="hidden" id="eventImage" value="${escapeHtml(f.eventImage)}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('eventImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi immagine</button></div>${field('Opacità sfondo (%)','eventBackgroundOpacity','range','min="0" max="65"')}${field('Sfocatura sfondo (0–32)','eventBackgroundBlur','range','min="0" max="32"')}${eventPromoChoices(f)}<div class="buttonRow"><button class="adminBtn" ${eventBusy||!eventLoaded||missing?'disabled':''} onclick="saveEventSettings()">${eventEditId?'Salva evento':'Pubblica evento'}</button></div></div></section><aside class="adminPanel eventPreviewPanel"><div class="adminPanelTitle">Anteprima evento e promozione</div><label><span class="fieldLabel">Visualizza</span><select class="adminSelect" id="eventPreviewPhase" onchange="previewEventDraft()"><option value="upcoming">Prima dell’inizio</option><option value="live">Durante l’evento</option></select></label><div id="eventCardPreview" class="eventAppPreview"></div></aside></div></div>`;
+ return `<div class="container">${serverEventList()}<div class="workGrid"><section class="adminPanel" id="eventEditor" oninput="rememberEventDraft();previewEventDraft()" onchange="rememberEventDraft();previewEventDraft()"><div class="adminPanelTitle">${eventEditId?'Modifica evento':'Nuovo evento'}</div>${missing?'<div class="feedback problem">Questo evento non è più sul server. La bozza è conservata: scegli un altro evento oppure Nuovo evento.</div>':''}<div class="formGrid"><label><span class="fieldLabel">Evento</span><select class="adminSelect" aria-label="Evento da modificare" ${eventBusy?'disabled':''} onchange="selectEvent(this.value)"><option value="">Nuovo evento</option>${missing?`<option selected disabled value="${escapeHtml(eventEditId)}">Evento eliminato dal server</option>`:''}${eventItems.map(e=>`<option value="${escapeHtml(e.id)}" ${e.id===eventEditId?'selected':''}>${escapeHtml(e.title)} · ${eventStatus(e)}</option>`).join('')}</select></label>${field('Titolo del banner countdown','eventTitle','text','maxlength="120"')}${field('Colore testo evento','eventTextColor','color')}<label class="checkLine"><input type="checkbox" id="eventEnabled" ${f.enabled?'checked':''}>Visibile nell’app</label><div class="formRow2">${field('Annuncio da · vuoto = subito','eventPublish','datetime-local')}${field('Inizio evento · ora italiana','eventStart','datetime-local')}${field('Fine evento · ora italiana','eventEnd','datetime-local')}</div><label><span class="fieldLabel">Immagine evento e sfondo dei riquadri</span><input type="hidden" id="eventImage" value="${escapeHtml(f.eventImage)}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('eventImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi immagine</button></div>${field('Opacità sfondo (%)','eventBackgroundOpacity','range','min="0" max="65"')}${field('Sfocatura sfondo (0–32)','eventBackgroundBlur','range','min="0" max="32"')}${eventPromoChoices(f)}${eventThemeSettings(f)}<div class="buttonRow"><button class="adminBtn" ${eventBusy||!eventLoaded||missing?'disabled':''} onclick="saveEventSettings()">${eventEditId?'Salva evento e tema':'Pubblica evento e tema'}</button></div></div></section><aside class="adminPanel eventPreviewPanel"><div class="adminPanelTitle">Anteprima evento e promozione</div><label><span class="fieldLabel">Visualizza</span><select class="adminSelect" id="eventPreviewPhase" onchange="previewEventDraft()"><option value="upcoming">Prima dell’inizio</option><option value="live">Durante l’evento</option></select></label><div id="eventCardPreview" class="eventAppPreview"></div></aside></div></div>`;
 }
 function safeEventImage(value){if(!value)return undefined;const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error('Usa immagini HTTPS dalla raccolta');return u.href;}
 function currentEventPayload(){
  const f=eventDraft(),startsAt=f.eventStart?romeDateTime(f.eventStart):'',endsAt=f.eventEnd?romeDateTime(f.eventEnd):'',publishedAt=f.eventPublish?romeDateTime(f.eventPublish):new Date().toISOString();
  if(!f.eventTitle.trim()||!startsAt||!endsAt)throw Error('Completa titolo, inizio e fine evento');if(Date.parse(publishedAt)>Date.parse(startsAt)||Date.parse(startsAt)>=Date.parse(endsAt))throw Error('L’annuncio deve precedere l’inizio e la fine deve essere successiva');if(f.enabled&&Date.parse(endsAt)<=Date.now())throw Error('La fine deve essere futura');
  const previous={...eventItems.find(e=>e.id===eventEditId)};delete previous.decoration;
- return {...previous,id:eventEditId||makeId('event'),title:f.eventTitle.trim(),enabled:f.enabled,publishedAt,startsAt,endsAt,imageUrl:safeEventImage(f.eventImage),textColor:safeHex(f.eventTextColor,'#563672'),promoIds:f.promos,backgroundOpacity:Math.max(0,Math.min(65,Number(f.eventBackgroundOpacity)))/100,backgroundBlur:Math.max(0,Math.min(32,Number(f.eventBackgroundBlur)))};
+ return {...previous,id:eventEditId||makeId('event'),title:f.eventTitle.trim(),enabled:f.enabled,publishedAt,startsAt,endsAt,imageUrl:safeEventImage(f.eventImage),textColor:safeHex(f.eventTextColor,'#563672'),promoIds:f.promos,backgroundOpacity:Math.max(0,Math.min(65,Number(f.eventBackgroundOpacity)))/100,backgroundBlur:Math.max(0,Math.min(32,Number(f.eventBackgroundBlur))),theme:eventThemePayload(f,startsAt,endsAt)};
 }
 async function persistServerEvent(expected,next){
  const latest=await readServerEvents(),id=next?.id||expected?.id,current=latest.events.find(e=>e.id===id);
  if(JSON.stringify(current)!==JSON.stringify(expected)){acceptServerEvents(latest);throw Error('Evento modificato o eliminato da un altro dispositivo. Ricarica dal server prima di salvare.');}
  const items=next?[next,...latest.events.filter(e=>e.id!==id)]:latest.events.filter(e=>e.id!==id);
  if(items.length>30)throw Error('Limite di 30 eventi raggiunto');
- await writeConfigFile('app-events.json',{...latest,version:1,events:items});
+ await writeConfigFile('app-events.json',{...latest,version:1,...(next?.theme||latest.themeSource==='events'?{themeSource:'events'}:{}),events:items});
  const confirmed=await readServerEvents(),saved=confirmed.events.find(e=>e.id===id);
  if(JSON.stringify(saved)!==JSON.stringify(next||undefined))throw Error('Scrittura inviata ma non confermata dal server. Ricarica l’elenco per verificare.');
  for(const other of latest.events.filter(e=>e.id!==id))if(JSON.stringify(confirmed.events.find(e=>e.id===other.id))!==JSON.stringify(other))throw Error('Un altro evento è cambiato durante il salvataggio. Ricarica l’elenco.');
@@ -1592,8 +1585,12 @@ function previewEventDraft(){
  let image='';try{image=safeEventImage(f.eventImage)||'';}catch{}
  const opacity=Math.max(0,Math.min(65,Number(f.eventBackgroundOpacity)))/100,blur=Math.max(0,Math.min(32,Number(f.eventBackgroundBlur)));
  const background=()=>image?`<span class="eventPreviewBackground" style="--event-background-opacity:${opacity};--event-background-blur:${blur}px"><img src="${escapeHtml(image)}" alt=""><span></span></span>`:'';
- const linked=promotions.find(p=>f.promos.includes(String(p.id)));root.innerHTML=`<div class="eventPreviewHeading">Ciao, Giulia!</div><div class="eventPreviewCard eventPreviewSurface" style="color:${safeHex(f.eventTextColor,'#563672')}">${background()}<div class="eventPreviewThumb">${image?`<img src="${escapeHtml(image)}" alt="">`:'◷'}</div><div><small>${live?'Evento in corso':'Il prossimo evento'}</small><strong>${escapeHtml(f.eventTitle||'Il tuo evento')}</strong><span>${live?'Termina':'Inizia'} tra ${days?days+'g ':''}${clock}</span></div></div><div class="eventPreviewPromo">${linked&&getPromoImageUrl(linked)?`<img class="eventPreviewPromoPhoto" src="${escapeHtml(getPromoImageUrl(linked))}" alt="">`:''}<div class="eventPreviewPromoCopy eventPreviewSurface">${linked?background():''}<small>Promozione collegata</small><strong>${escapeHtml(linked?.title||'Nessuna promozione collegata')}</strong>${linked?`<p>${escapeHtml(linked.desc||'La descrizione della promozione')}</p><span class="eventPreviewPromoAction">Scopri la promo →</span>`:''}</div></div>`;
+ const theme=eventThemePayload(f,'',''),activeTheme=live&&f.themeEnabled;root.style.background=activeTheme?`linear-gradient(${theme.gradientAngle}deg,${theme.backgroundColor},${theme.backgroundColor2})`:'#fff8ef';const pageBackground=activeTheme&&theme.backgroundImage?`<span class="eventPreviewPageBackground" style="--event-background-opacity:${theme.imageOpacity};--event-background-blur:${theme.blur}px"><img src="${escapeHtml(theme.backgroundImage)}" alt=""></span>`:'';
+ const linked=promotions.find(p=>f.promos.includes(String(p.id)));root.innerHTML=`${pageBackground}<div class="eventPreviewHeading">Ciao, Giulia!</div><div class="eventPreviewCard eventPreviewSurface" style="color:${safeHex(f.eventTextColor,'#563672')}">${background()}<div class="eventPreviewThumb">${image?`<img src="${escapeHtml(image)}" alt="">`:'◷'}</div><div><strong>${escapeHtml(f.eventTitle||'Il tuo evento')}</strong><span class="eventPreviewClock">${days?days+'g ':''}${clock}</span></div></div><div class="eventPreviewPromo">${linked&&getPromoImageUrl(linked)?`<img class="eventPreviewPromoPhoto" src="${escapeHtml(getPromoImageUrl(linked))}" alt="">`:''}<div class="eventPreviewPromoCopy eventPreviewSurface">${linked?background():''}<small>Promozione collegata</small><strong>${escapeHtml(linked?.title||'Nessuna promozione collegata')}</strong>${linked?`<p>${escapeHtml(linked.desc||'La descrizione della promozione')}</p><span class="eventPreviewPromoAction">Scopri la promo →</span>`:''}</div></div>`;
 }
+
+document.addEventListener?.('input',()=>{rememberPanelDraft();refreshRangeControls();});
+if(typeof window!=='undefined')window.setInterval(()=>{if(['events','appearance'].includes(activeTab))previewEventDraft();},1000);
 // END RELEASE31
 /* Monthly mission editor. No changes to legacy approval / point handlers. */
 let missionMonth = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit'}).format(new Date());
@@ -1818,6 +1815,7 @@ let promotions = [];
 let totalCount = 0;
 let focusMode = false;
 let activeTab = (localStorage.getItem("kiosk_tab") || "promo");
+if(activeTab==='events')activeTab='appearance';
 if(!["promo","rewards","users","managePromos","manageRewards","manageNews","notices","appearance","events","images","missions"].includes(activeTab)) activeTab = "promo";
 let pendingPromoIds = new Set();
 let pendingRewardIds = new Set();
@@ -2452,8 +2450,7 @@ function chooseIconUrl(url){
   }
 
   updateImagePreview(iconPickerTarget, cleanUrl);
-  if(iconPickerTarget === "themeImage") previewTheme();
-  if(['eventImage','eventOverlayImage'].includes(iconPickerTarget)){rememberEventDraft();previewEventDraft();}
+  if(['eventImage','eventThemeImage'].includes(iconPickerTarget)){rememberEventDraft();previewEventDraft();}
   if(iconPickerTarget === "noticeImage") {const box=document.getElementById("noticeImage_preview");if(box)box.innerHTML=`<img class="noticeMediaPreview" src="${escapeHtml(cleanUrl)}" alt="Anteprima avviso">`;}
   showToast("✅ Immagine selezionata", "ok");
   closeIconPicker();
@@ -3187,7 +3184,7 @@ async function startDashboard(){
   loadRewards();
   loadActivityStats(true);
   if(activeTab === "users") loadUsers(true);
-  if(activeTab === "events") void loadEventSettings().then(()=>renderAll(true));
+  if(activeTab === "events" || activeTab === "appearance") void loadEventSettings().then(()=>renderAll(true));
   if(activeTab === "images") void refreshMedia();
   if(activeTab === "missions") void loadMissionMonth(missionMonth,true);
   if(activeTab === "managePromos"){await fetchMissionMonth(missionMonth,true).catch(e=>{missionError=e.message;});renderAll(true);}
@@ -3341,7 +3338,8 @@ async function rejectReward(id, title=""){
 function setTab(tab){
   rememberPanelDraft();rememberEventDraft();
   rememberMissionDraft();
-  if(tab==='events'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);loadEventSettings().then(()=>renderAll(true));return;}
+  if(tab==='events')tab='appearance';
+  if(tab==='appearance'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);Promise.all([loadExperience(),loadEventSettings()]).then(()=>renderAll(true));return;}
   if(tab==='missions'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);void loadMissionMonth(missionMonth,true);return;}
   if(tab==='images'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);renderAll(true);void refreshMedia();return;}
   actionFeedback = "";
@@ -3402,8 +3400,7 @@ function renderDashboard(data){
     ["manageRewards", "Premi"],
     ["manageNews", "Calendario gusti"],
     ["notices", "Avvisi"],
-    ["appearance", "Tema generale"],
-    ["events", "Eventi e decorazioni"],
+    ["appearance", "Temi ed eventi"],
     ["images", "Immagini"],
     ["missions", "Missioni mensili"]
   ];
@@ -3440,7 +3437,7 @@ function renderDashboard(data){
             ? renderManageNews()
             : promoList;
 
-  const title = activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Aspetto dell’app" : activeTab==="users"
+  const title = activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Temi ed eventi" : activeTab==="users"
     ? "Gestione utenti"
     : activeTab==="rewards"
       ? "Premi in attesa"
@@ -3454,8 +3451,7 @@ function renderDashboard(data){
   const showActivity = activeTab === "promo" || activeTab === "rewards" || activeTab === "users";
   document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
   restorePanelDraft();refreshRangeControls();
-  if(activeTab === "appearance") previewTheme();
-  if(activeTab === "events") previewEventDraft();
+  if(activeTab === "events" || activeTab === "appearance") previewEventDraft();
   if(activeTab === "users") setTimeout(filterUserRowsInDom, 0);
 }
 
