@@ -1247,6 +1247,7 @@ input.adminInput[type="range"]:focus-visible{outline:2px solid #c5a6ef;outline-o
 
 .videoConversionPanel{position:fixed;right:18px;bottom:18px;z-index:4000;display:grid;gap:10px;width:min(360px,calc(100vw - 36px));padding:20px;background:#1c1723;color:#f5eefa;border:1px solid #66517b;border-radius:20px;box-shadow:0 15px 60px #0008}.videoConversionName{overflow-wrap:anywhere;font-size:12px;color:#dfd1e8}.videoConversionPanel progress{width:100%;accent-color:#d8b9f2}.videoConversionProgress{font-size:13px}.videoConversionPanel button{justify-self:start}
 
+.independentTabs33{margin-bottom:0;gap:12px}.independentTabs33 button[aria-pressed="true"]{outline:2px solid #d5b5f2;outline-offset:2px}#generalThemeEditor33 .buttonRow{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1723,6 +1724,135 @@ document.addEventListener?.('input',()=>{rememberPanelDraft();refreshRangeContro
 if(typeof window!=='undefined')window.setInterval(()=>{if(['events','appearance'].includes(activeTab))previewEventDraft();},1000);
 
 // END RELEASE31
+
+// BEGIN RELEASE33
+// Independent theme and banner editors. Remote documents remain schema version 1.
+let independentPanel33='theme',themeBusy33=false,themeError33='',themeLoaded33=false,themeSnapshot33=null;
+const THEME_DRAFT33='gelato-independent-theme-draft-v1',NO_THEME_END33='9999-12-31T23:59:59.999Z';
+const THEME_FIELDS33=['themeName33','themeStart33','themeEnd33','themeColor33','themeColor233','themeAccent33','themeAngle33','themeMedia33','themeImage33','themeVideo33','themeOpacity33','themeBlur33','themeIntroType33','themeIntroImage33','themeIntroVideo33','themeIntroDuration33','themeNavColor33','themeNavActive33','themeNavImage33','themeNavOpacity33','themeNavBlur33'];
+function themeValues33(){const f={};for(const id of THEME_FIELDS33)f[id]=readVal(id);f.enabled=!!document.getElementById('themeEnabled33')?.checked;f.introEnabled=!!document.getElementById('themeIntroEnabled33')?.checked;return f;}
+function rememberTheme33(){if(!document.getElementById('themeName33'))return;try{localStorage.setItem(THEME_DRAFT33,JSON.stringify(themeValues33()));}catch{}}
+function themeForm33(){
+ const t=themeConfig||{},n=t.navigation||{},intro=t.intro||{};
+ const f={themeName33:t.name||'',themeStart33:localDateValue(t.startsAt),themeEnd33:t.endsAt===NO_THEME_END33?'':localDateValue(t.endsAt),themeColor33:safeHex(t.backgroundColor,'#fff8ef'),themeColor233:safeHex(t.backgroundColor2||t.backgroundColor,'#fff8ef'),themeAccent33:safeHex(t.accentColor,'#fbbf24'),themeAngle33:t.gradientAngle??135,themeMedia33:t.backgroundVideo?'video':'image',themeImage33:t.backgroundImage||'',themeVideo33:t.backgroundVideo||'',themeOpacity33:Math.round((t.imageOpacity??.16)*100),themeBlur33:t.blur??14,themeIntroType33:intro.type||'image',themeIntroImage33:intro.type==='image'?intro.url||'':'',themeIntroVideo33:intro.type==='video'?intro.url||'':'',themeIntroDuration33:(intro.durationMs||3000)/1000,themeNavColor33:safeHex(n.backgroundColor,'#fffaf4'),themeNavActive33:safeHex(n.activeColor,'#ffebbd'),themeNavImage33:n.backgroundImage||'',themeNavOpacity33:Math.round((n.imageOpacity??.2)*100),themeNavBlur33:n.blur??2,enabled:t.enabled===true,introEnabled:!!intro.url&&intro.enabled!==false};
+ try{const d=JSON.parse(localStorage.getItem(THEME_DRAFT33)||'null');if(d&&typeof d==='object')return {...f,...d};}catch{}return f;
+}
+function setIndependentPanel33(panel){if(themeBusy33||eventBusy)return;rememberTheme33();rememberEventDraft();independentPanel33=panel==='banner'?'banner':'theme';renderAll(true);}
+function renderAppearance(){return `<div class="container"><div class="buttonRow independentTabs33" role="group" aria-label="Personalizzazione"><button class="adminBtn ${independentPanel33==='theme'?'':'secondary'}" aria-pressed="${independentPanel33==='theme'}" onclick="setIndependentPanel33('theme')">Tema generale</button><button class="adminBtn ${independentPanel33==='banner'?'':'secondary'}" aria-pressed="${independentPanel33==='banner'}" onclick="setIndependentPanel33('banner')">Banner eventi</button></div></div>${independentPanel33==='theme'?renderGeneralTheme33():renderEvents()}`;}
+function field33(label,id,type,value,extra=''){return eventField(label,id,type,value,extra);}
+function select33(label,id,value,choices){return `<label><span class="fieldLabel">${label}</span><select id="${id}" class="adminSelect" onchange="themeChanged33()">${choices.map(([v,t])=>`<option value="${v}" ${value===v?'selected':''}>${t}</option>`).join('')}</select></label>`;}
+function mediaControl33(label,id,value,type){return `<div><label><span class="fieldLabel">${label}</span><input class="adminInput" type="file" accept="${type==='video'?'video/mp4,video/quicktime,video/x-m4v,.mov,.MOV,.m4v':'image/png,image/jpeg,image/webp'}" onchange="uploadThemeMedia33(this,'${id}','${type}')"></label><input id="${id}" type="hidden" value="${escapeHtml(value||'')}"><div class="buttonRow"><button type="button" class="adminBtn secondary" onclick="openIconPicker('${id}')">Scegli dalla raccolta</button><button type="button" class="adminBtn secondary" onclick="clearThemeMedia33('${id}')">Rimuovi</button></div></div>`;}
+function renderGeneralTheme33(){
+ const f=themeForm33(),field=(label,id,type='color',extra='')=>field33(label,id,type,f[id],extra);
+ return `<div class="container"><div class="workGrid"><section class="adminPanel" id="generalThemeEditor33" oninput="themeChanged33()" onchange="themeChanged33()"><div class="serverEventHeading"><div class="adminPanelTitle">Tema generale</div><button class="adminBtn secondary" ${themeBusy33?'disabled':''} onclick="refreshGeneralTheme33()">Ricarica dal server</button></div>${themeError33||(!themeLoaded33&&experienceLoadError)?`<div class="feedback problem" role="alert">${escapeHtml(themeError33||experienceLoadError)}</div>`:''}<div class="formGrid">${field('Nome interno · facoltativo','themeName33','text','maxlength="80"')}<label class="checkLine"><input type="checkbox" id="themeEnabled33" ${f.enabled?'checked':''}>Attiva tema generale</label><div class="formRow2">${field('Da · vuoto = subito','themeStart33','datetime-local')}${field('Fino a · vuoto = senza scadenza','themeEnd33','datetime-local')}</div><label><span class="fieldLabel">Parti da un tema</span><select class="adminSelect" onchange="applyThemePreset33(this.value)"><option value="">Personalizzato</option>${THEME_PRESETS.map((t,i)=>`<option value="${i}">${escapeHtml(t.name)}</option>`).join('')}</select></label><div class="formRow2">${field('Colore iniziale','themeColor33')}${field('Colore finale','themeColor233')}${field('Accento','themeAccent33')}</div>${field('Direzione sfumatura','themeAngle33','range','min="0" max="360"')}${select33('Sfondo','themeMedia33',f.themeMedia33,[['image','Immagine'],['video','Video in loop · MP4 o MOV']])}<div id="themeVideoControl33" ${f.themeMedia33==='video'?'':'hidden'}>${mediaControl33('Video di sfondo','themeVideo33',f.themeVideo33,'video')}</div>${mediaControl33('Immagine di sfondo · alternativa statica al video','themeImage33',f.themeImage33,'image')}${field('Intensità sfondo (0–30%)','themeOpacity33','range','min="0" max="30"')}${field('Sfocatura sfondo (0–32)','themeBlur33','range','min="0" max="32"')}<details class="kioskDetails"><summary>Intro all’apertura</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="themeIntroEnabled33" ${f.introEnabled?'checked':''}>Usa un’intro per questo tema</label>${select33('Tipo di intro','themeIntroType33',f.themeIntroType33,[['image','Immagine con dissolvenza'],['video','Video verticale 9:16 · MP4 o MOV']])}<div id="themeIntroImageControl33" ${f.themeIntroType33==='video'?'hidden':''}>${mediaControl33('Immagine intro','themeIntroImage33',f.themeIntroImage33,'image')}</div><div id="themeIntroVideoControl33" ${f.themeIntroType33==='video'?'':'hidden'}>${mediaControl33('Video intro','themeIntroVideo33',f.themeIntroVideo33,'video')}</div>${field('Durata massima intro · secondi','themeIntroDuration33','number','min="1" max="5" step="1"')}</div></details><details class="kioskDetails"><summary>Barra inferiore</summary><div class="detailsBody">${field('Colore sfondo barra','themeNavColor33')}${field('Colore scheda selezionata','themeNavActive33')}${mediaControl33('Immagine barra · facoltativa','themeNavImage33',f.themeNavImage33,'image')}${field('Intensità immagine barra (0–30%)','themeNavOpacity33','range','min="0" max="30"')}${field('Sfocatura immagine barra (0–32)','themeNavBlur33','range','min="0" max="32"')}</div></details><div class="buttonRow"><button class="adminBtn" ${themeBusy33||!staffVerified||(!themeLoaded33&&experienceLoadError)?'disabled':''} onclick="saveGeneralTheme33()">Salva tema generale</button><button class="adminBtn secondary" ${themeBusy33||!staffVerified?'disabled':''} onclick="restoreBaseTheme()">Ripristina tema base</button></div></div></section><aside class="adminPanel eventPreviewPanel"><div class="adminPanelTitle">Anteprima tema generale</div><div id="generalThemePreview33" class="eventAppPreview"></div></aside></div></div>`;
+}
+function finite33(v,min,max,fallback){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
+function themePayload33(f,validate=true){
+ const startsAt=f.themeStart33?romeDateTime(f.themeStart33):undefined,endsAt=f.themeEnd33?romeDateTime(f.themeEnd33):NO_THEME_END33;
+ if(validate&&startsAt&&Date.parse(startsAt)>=Date.parse(endsAt))throw Error('La fine del tema deve essere successiva all’inizio');
+ if(validate&&f.enabled&&Date.parse(endsAt)<=Date.now())throw Error('La fine del tema deve essere futura');
+ const introUrl=f.themeIntroType33==='video'?f.themeIntroVideo33:f.themeIntroImage33;
+ if(validate&&f.enabled&&f.themeMedia33==='video'&&!f.themeVideo33)throw Error('Scegli un video di sfondo oppure seleziona Immagine');
+ if(validate&&f.enabled&&f.introEnabled&&!introUrl)throw Error('Scegli un file per l’intro oppure disattivala');
+ const navImage=safeEventImage(f.themeNavImage33);
+ return {version:1,enabled:!!f.enabled,name:String(f.themeName33||'Tema generale').trim().slice(0,80),banner:'',...(startsAt?{startsAt}:{}),endsAt,backgroundColor:safeHex(f.themeColor33,'#fff8ef'),backgroundColor2:safeHex(f.themeColor233,'#fff8ef'),accentColor:safeHex(f.themeAccent33,'#fbbf24'),gradientAngle:finite33(f.themeAngle33,0,360,135),backgroundImage:safeEventImage(f.themeImage33),backgroundVideo:f.themeMedia33==='video'?safeEventImage(f.themeVideo33):undefined,blur:finite33(f.themeBlur33,0,32,14),imageOpacity:finite33(f.themeOpacity33,0,30,16)/100,navigation:{backgroundColor:safeHex(f.themeNavColor33,'#fffaf4'),activeColor:safeHex(f.themeNavActive33,'#ffebbd'),useEventImage:!!navImage,backgroundImage:navImage,imageOpacity:finite33(f.themeNavOpacity33,0,30,20)/100,blur:finite33(f.themeNavBlur33,0,32,2)},intro:f.introEnabled&&introUrl?{type:f.themeIntroType33==='video'?'video':'image',url:safeEventImage(introUrl),durationMs:finite33(f.themeIntroDuration33,1,5,3)*1000}:undefined};
+}
+async function refreshGeneralTheme33(){if(themeBusy33||eventBusy||!staffVerified)return;rememberTheme33();themeBusy33=true;try{const raw=await readConfigFile('app-appearance.json',{version:1,enabled:false});if(raw?.version!==1)throw Error('Formato del tema non valido');themeConfig=raw;themeSnapshot33=JSON.stringify(raw);themeLoaded33=true;themeError33='';showToast('Tema riletto dal server; bozza conservata','ok');}catch(e){themeError33=e.message;themeLoaded33=false;showToast('Lettura tema non riuscita: '+e.message,'bad');}finally{themeBusy33=false;renderAll(true);}}
+async function persistGeneralTheme33(next){
+ const current=await readConfigFile('app-appearance.json',{version:1,enabled:false});if(current?.version!==1)throw Error('Formato tema del server non valido');
+ const expected=themeSnapshot33??JSON.stringify(themeConfig||{version:1,enabled:false});
+ if(JSON.stringify(current)!==expected){themeConfig=current;themeSnapshot33=JSON.stringify(current);throw Error('Tema modificato da un altro dispositivo. Controlla la bozza prima di salvare di nuovo.');}
+ // Validate both documents before writing; never manufacture an empty event list after a read failure.
+ await readServerEvents();
+ await writeConfigFile('app-appearance.json',next);
+ const saved=await readConfigFile('app-appearance.json',null);if(JSON.stringify(saved)!==JSON.stringify(JSON.parse(JSON.stringify(next))))throw Error('Salvataggio tema non confermato. Ricarica dal server.');
+ themeConfig=saved;themeSnapshot33=JSON.stringify(saved);themeLoaded33=true;
+ try{
+  // Re-read after the theme upload so a banner edited meanwhile is preserved.
+  const events=await readServerEvents();
+  if(events.themeSource!=='independent')await writeConfigFile('app-events.json',{...events,themeSource:'independent'});
+  const verified=await readServerEvents();if(verified.themeSource!=='independent'||JSON.stringify(verified.events)!==JSON.stringify(events.events))throw Error('Verifica separazione dai banner non riuscita');
+  acceptServerEvents(verified);
+ }catch(e){throw Error('Tema salvato; separazione dai banner da completare. Riprova il salvataggio: '+e.message);}
+}
+async function saveGeneralTheme33(){
+ if(themeBusy33||eventBusy||!staffVerified)return;rememberTheme33();let next;try{next=themePayload33(themeValues33());}catch(e){showToast(e.message,'bad');return;}
+ themeBusy33=true;try{await persistGeneralTheme33(next);localStorage.removeItem(THEME_DRAFT33);themeError33='';showToast('Tema generale salvato e verificato; banner invariati','ok');}catch(e){themeError33=e.message;showToast('Salvataggio da completare: '+e.message,'bad');}finally{themeBusy33=false;renderAll(true);}
+}
+async function restoreBaseTheme(){
+ if(themeBusy33||eventBusy||!staffVerified)return;
+ if(!confirm('Ripristinare il tema base? I banner, i countdown, le immagini delle promo e i regali rimangono invariati.'))return;
+ rememberTheme33();themeBusy33=true;
+ try{await persistGeneralTheme33({version:1,enabled:false});localStorage.removeItem(THEME_DRAFT33);themeError33='';showToast('Tema base ripristinato; banner e regali invariati','ok');}catch(e){themeError33=e.message;showToast('Ripristino da completare: '+e.message,'bad');}finally{themeBusy33=false;renderAll(true);}
+}
+function themeChanged33(){
+ if(document.getElementById('themeName33')){for(const [id,show] of [['themeVideoControl33',readVal('themeMedia33')==='video'],['themeIntroImageControl33',readVal('themeIntroType33')!=='video'],['themeIntroVideoControl33',readVal('themeIntroType33')==='video']]){const e=document.getElementById(id);if(e)e.hidden=!show;}rememberTheme33();previewGeneralTheme33();}
+}
+function applyThemePreset33(index){const p=THEME_PRESETS[Number(index)];if(index===''||!p)return;for(const [id,key]of [['themeColor33','backgroundColor'],['themeColor233','backgroundColor2'],['themeAccent33','accentColor']]){const el=document.getElementById(id);if(el)el.value=p[key];}themeChanged33();}
+function clearThemeMedia33(id){const e=document.getElementById(id);if(e)e.value='';themeChanged33();}
+async function uploadThemeMedia33(input,target,type){
+ const original=input.files?.[0];if(!original||themeBusy33||eventBusy||!staffVerified)return;
+ if(type==='image'&&!['image/png','image/jpeg','image/webp'].includes(original.type)){showToast('Scegli un’immagine JPG, PNG o WebP','bad');input.value='';return;}
+ if(type==='video'&&original.type.startsWith('image/')){showToast('Scegli un video MP4 o MOV','bad');input.value='';return;}
+ rememberTheme33();themeBusy33=true;input.disabled=true;
+ try{const media=await prepareKioskUpload(original),path='app-theme-'+crypto.randomUUID()+'.'+media.ext;const{error}=await sb.storage.from('icons').upload(path,media.file,{contentType:media.contentType,cacheControl:'3600',upsert:false});if(error)throw error;const el=document.getElementById(target);if(el){el.value=publicIconUrl(path);themeChanged33();}iconFiles=[];showToast('File caricato. Salva il tema generale per applicarlo.','ok');}catch(e){showToast('Caricamento non riuscito: '+e.message,'bad');}finally{themeBusy33=false;input.disabled=false;input.value='';}
+}
+function previewGeneralTheme33(){
+ const root=document.getElementById('generalThemePreview33');if(!root)return;const f=themeValues33();let t;try{t=themePayload33(f,false);}catch{return;}
+ root.style.background=f.enabled?`linear-gradient(${t.gradientAngle}deg,${t.backgroundColor},${t.backgroundColor2})`:'#fff8ef';
+ const nav=f.enabled?t.navigation:{backgroundColor:'#fffaf4',activeColor:'#ffebbd'};
+ const props={'--preview-theme-opacity':t.imageOpacity,'--preview-theme-blur':t.blur+'px','--preview-nav-background':nav.backgroundColor,'--preview-nav-active':nav.activeColor,'--preview-nav-ink':navigationInk(nav.backgroundColor),'--preview-nav-active-ink':navigationInk(nav.activeColor),'--preview-nav-image':nav.backgroundImage?'url('+JSON.stringify(nav.backgroundImage)+')':'none','--preview-nav-opacity':nav.imageOpacity??0,'--preview-nav-blur':(nav.blur??0)+'px'};
+ for(const [k,v]of Object.entries(props))root.style.setProperty?.(k,String(v));
+ const structure={enabled:f.enabled,media:t.backgroundVideo||t.backgroundImage||'',intro:t.intro};const signature=JSON.stringify(structure);if(root.dataset?.signature33===signature)return;if(root.dataset)root.dataset.signature33=signature;
+ const background=f.enabled&&(t.backgroundVideo||t.backgroundImage)?`<span class="eventPreviewPageBackground">${t.backgroundVideo?`<video data-preview-loop="background" src="${escapeHtml(t.backgroundVideo)}" ${t.backgroundImage?`poster="${escapeHtml(t.backgroundImage)}"`:''} muted autoplay loop playsinline preload="metadata"></video>`:`<img src="${escapeHtml(t.backgroundImage)}" alt="">`}</span>`:'';
+ root.innerHTML=`${background}<div class="eventPreviewHeading">Ciao, Giulia!</div><div class="eventPreviewPromo"><div class="eventPreviewPromoCopy"><strong>Le promo del momento</strong><p>La tua promozione</p></div></div>${eventNavigationPreview()}${f.enabled&&t.intro?`<div class="eventIntroPreview"><strong>Intro · ${t.intro.durationMs/1000}s</strong>${t.intro.type==='video'?`<video data-preview-loop="intro" src="${escapeHtml(t.intro.url)}" muted autoplay loop playsinline controls></video>`:`<img src="${escapeHtml(t.intro.url)}" alt="Anteprima intro">`}</div>`:''}`;startEventPreviewVideos(root);
+}
+function eventDraft(){
+ const f={};for(const id of ['eventTitle','eventPublish','eventStart','eventEnd','eventImage','eventTextColor','eventBackgroundOpacity','eventBackgroundBlur','eventGiftPoints'])f[id]=readVal(id);
+ f.enabled=!!document.getElementById('eventEnabled')?.checked;f.giftEnabled=!!document.getElementById('eventGiftEnabled')?.checked;
+ f.promos=Array.from(document.getElementById('eventPromos')?.querySelectorAll('input[type="checkbox"]:checked')||[]).map(e=>e.value);return f;
+}
+function eventForm(){
+ const e=eventItems.find(x=>x.id===eventEditId),f={eventTitle:e?.title||'',eventPublish:localDateValue(e?.publishedAt),eventStart:localDateValue(e?.startsAt),eventEnd:localDateValue(e?.endsAt),eventImage:e?.imageUrl||'',eventTextColor:safeHex(e?.textColor,'#563672'),eventBackgroundOpacity:Math.round((e?.backgroundOpacity??e?.decoration?.opacity??.3)*100),eventBackgroundBlur:e?.backgroundBlur??2,enabled:e?.enabled!==false,giftEnabled:e?.gift?.enabled===true,eventGiftPoints:e?.gift?.points||3,promos:(e?.promoIds||[]).map(String)};
+ try{const d=JSON.parse(localStorage.getItem(eventDraftKey())||'null');if(d&&typeof d==='object')return {...f,...d,eventTextColor:safeHex(d.eventTextColor,'#563672'),promos:Array.isArray(d.promos)?d.promos.map(String):f.promos};}catch{}return f;
+}
+function bannerGiftSettings33(f){return `<details class="kioskDetails"><summary>Regalo punti</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="eventGiftEnabled" ${f.giftEnabled?'checked':''}>Attiva il regalo sul banner durante l’evento</label>${eventField('Punti regalo · una volta per account','eventGiftPoints','number',f.eventGiftPoints,'min="1" max="100" step="1"')}<figure class="eventGiftEditorArt"><img class="eventGiftPreview" src="icon/milo-gift-bust.png" alt="Milo con un regalo"><figcaption id="eventGiftHint" ${f.giftEnabled?'':'hidden'}>Clicca qui per ricevere il regalo</figcaption></figure></div></details>`;}
+function serverEventList(){
+ return `<section class="adminPanel serverEventPanel"><div class="serverEventHeading"><div><div class="adminPanelTitle">Banner sul server${eventLoaded?' · '+eventItems.length:''}</div><small role="status">${eventLoaded?'Verificati alle '+new Date(eventServerCheckedAt).toLocaleTimeString('it-IT',{timeZone:'Europe/Rome'}):'Elenco non verificato · ricarica dal server'}</small></div><button class="adminBtn secondary" ${eventBusy||themeBusy33?'disabled':''} onclick="refreshServerEvents()">Ricarica dal server</button></div>${eventLoadError?`<div class="feedback problem" role="alert">${escapeHtml(eventLoadError)}</div>`:''}<div class="serverEventList">${eventItems.map((e,i)=>`<article class="serverEventRow"><div><strong>${escapeHtml(e.title)}</strong><span class="serverEventStatus">${eventStatus(e)}</span><small>${escapeHtml(eventDate(e.startsAt))} → ${escapeHtml(eventDate(e.endsAt))}</small><small>${(e.promoIds||[]).length} promozioni collegate</small></div><div class="buttonRow"><button class="adminBtn secondary" ${eventBusy||!eventLoaded?'disabled':''} onclick="selectEvent(eventItems[${i}].id)">Modifica</button><button class="adminBtn secondary" ${eventBusy||!eventLoaded?'disabled':''} onclick="setServerEventVisibility(${i},${e.enabled===false})">${e.enabled===false?'Attiva':'Disattiva'}</button><button class="adminBtn danger" ${eventBusy||!eventLoaded?'disabled':''} onclick="deleteServerEvent(${i})">Elimina</button></div></article>`).join('')||(eventLoaded?'<div class="adminEmpty">Nessun banner sul server.</div>':'')}</div></section>`;
+}
+function renderEvents(){
+ const f=eventForm(),field=(label,id,type='text',extra='')=>eventField(label,id,type,f[id],extra),missing=eventEditId&&!eventItems.some(e=>e.id===eventEditId);
+ return `<div class="container">${serverEventList()}<div class="workGrid"><section class="adminPanel" id="eventEditor" oninput="rememberEventDraft();previewEventDraft()" onchange="rememberEventDraft();previewEventDraft()"><div class="adminPanelTitle">${eventEditId?'Modifica banner evento':'Nuovo banner evento'}</div>${missing?'<div class="feedback problem">Banner non più sul server. La bozza è conservata.</div>':''}<div class="formGrid"><label><span class="fieldLabel">Banner da modificare</span><select class="adminSelect" aria-label="Evento da modificare" ${eventBusy||themeBusy33?'disabled':''} onchange="selectEvent(this.value)"><option value="">Nuovo banner</option>${eventItems.map(e=>`<option value="${escapeHtml(e.id)}" ${e.id===eventEditId?'selected':''}>${escapeHtml(e.title)} · ${eventStatus(e)}</option>`).join('')}</select></label>${field('Titolo del banner','eventTitle','text','maxlength="120"')}${field('Colore testo banner','eventTextColor','color')}<label class="checkLine"><input type="checkbox" id="eventEnabled" ${f.enabled?'checked':''}>Mostra banner nell’app</label><div class="formRow2">${field('Annuncio da · vuoto = subito','eventPublish','datetime-local')}${field('Inizio evento · ora italiana','eventStart','datetime-local')}${field('Fine evento · ora italiana','eventEnd','datetime-local')}</div><label><span class="fieldLabel">Immagine banner e riquadri promo collegati</span><input id="eventImage" type="hidden" value="${escapeHtml(f.eventImage)}"></label><div class="buttonRow"><button class="adminBtn secondary" onclick="openIconPicker('eventImage')">Scegli immagine</button><button class="adminBtn secondary" onclick="document.getElementById('eventImage').value='';rememberEventDraft();previewEventDraft()">Rimuovi immagine</button></div>${field('Opacità immagine (%)','eventBackgroundOpacity','range','min="0" max="65"')}${field('Sfocatura immagine (0–32)','eventBackgroundBlur','range','min="0" max="32"')}${eventPromoChoices(f)}${bannerGiftSettings33(f)}<button class="adminBtn" ${eventBusy||themeBusy33||!eventLoaded||missing?'disabled':''} onclick="saveEventSettings()">${eventEditId?'Salva banner evento':'Pubblica banner evento'}</button></div></section><aside class="adminPanel eventPreviewPanel"><div class="adminPanelTitle">Anteprima banner e promozione</div><label><span class="fieldLabel">Visualizza</span><select class="adminSelect" id="eventPreviewPhase" onchange="previewEventDraft()"><option value="upcoming">Prima dell’inizio</option><option value="live">Durante l’evento</option></select></label><div id="eventCardPreview" class="eventAppPreview"></div></aside></div></div>`;
+}
+function currentEventPayload(){
+ const f=eventDraft(),startsAt=f.eventStart?romeDateTime(f.eventStart):'',endsAt=f.eventEnd?romeDateTime(f.eventEnd):'',publishedAt=f.eventPublish?romeDateTime(f.eventPublish):new Date().toISOString();
+ if(!f.eventTitle.trim()||!startsAt||!endsAt)throw Error('Completa titolo, inizio e fine del banner');if(Date.parse(publishedAt)>Date.parse(startsAt)||Date.parse(startsAt)>=Date.parse(endsAt))throw Error('L’annuncio deve precedere l’inizio e la fine deve essere successiva');if(f.enabled&&Date.parse(endsAt)<=Date.now())throw Error('La fine deve essere futura');
+ const points=Number(f.eventGiftPoints);if(f.giftEnabled&&(!Number.isSafeInteger(points)||points<1||points>100))throw Error('Inserisci da 1 a 100 punti regalo');
+ const previous={...eventItems.find(e=>e.id===eventEditId)};delete previous.theme;delete previous.decoration;
+ return {...previous,id:eventEditId||makeId('event'),title:f.eventTitle.trim(),enabled:f.enabled,publishedAt,startsAt,endsAt,imageUrl:safeEventImage(f.eventImage),textColor:safeHex(f.eventTextColor,'#563672'),promoIds:f.promos,backgroundOpacity:finite33(f.eventBackgroundOpacity,0,65,30)/100,backgroundBlur:finite33(f.eventBackgroundBlur,0,32,2),gift:f.giftEnabled?{enabled:true,points}:undefined};
+}
+async function persistServerEvent(expected,next){
+ const latest=await readServerEvents(),id=next?.id||expected?.id,current=latest.events.find(e=>e.id===id);
+ if(JSON.stringify(current)!==JSON.stringify(expected)){acceptServerEvents(latest);throw Error('Evento modificato o eliminato da un altro dispositivo. Ricarica dal server prima di salvare.');}
+ const items=next?[next,...latest.events.filter(e=>e.id!==id)]:latest.events.filter(e=>e.id!==id);if(items.length>30)throw Error('Limite di 30 eventi raggiunto');
+ await writeConfigFile('app-events.json',{...latest,version:1,themeSource:'independent',events:items});
+ const confirmed=await readServerEvents(),saved=confirmed.events.find(e=>e.id===id);
+ if(confirmed.themeSource!=='independent'||JSON.stringify(saved)!==JSON.stringify(JSON.parse(JSON.stringify(next||null))||undefined))throw Error('Scrittura inviata ma non confermata dal server. Ricarica l’elenco per verificare.');
+ for(const other of latest.events.filter(e=>e.id!==id))if(JSON.stringify(confirmed.events.find(e=>e.id===other.id))!==JSON.stringify(other))throw Error('Un altro evento è cambiato durante il salvataggio. Ricarica l’elenco.');
+ acceptServerEvents(confirmed);
+}
+function previewEventDraft(){
+ previewGeneralTheme33();const root=document.getElementById('eventCardPreview');if(!root)return;const f=eventDraft(),live=readVal('eventPreviewPhase')==='live',hint=document.getElementById('eventGiftHint');if(hint)hint.hidden=!f.giftEnabled;
+ let target,start;try{start=Date.parse(romeDateTime(f.eventStart));target=Date.parse(romeDateTime(live?f.eventEnd:f.eventStart));}catch{}
+ const now=live&&Number.isFinite(start)?Math.max(Date.now(),start):Date.now(),s=Number.isFinite(target)?Math.max(0,Math.ceil((target-now)/1000)):0,clock=(s>=86400?Math.floor(s/86400)+'g ':'')+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':');
+ let image='';try{image=safeEventImage(f.eventImage)||'';}catch{}
+ root.style.setProperty?.('--preview-surface-opacity',String(finite33(f.eventBackgroundOpacity,0,65,30)/100));root.style.setProperty?.('--preview-surface-blur',finite33(f.eventBackgroundBlur,0,32,2)+'px');
+ const linked=promotions.find(p=>f.promos.includes(String(p.id))),signature=JSON.stringify([f.eventTitle,image,f.eventTextColor,f.giftEnabled,f.eventGiftPoints,live,linked]);
+ if(root.dataset?.bannerSignature33===signature){const node=root.querySelector?.('.eventPreviewClock');if(node)node.textContent=clock;return;}if(root.dataset)root.dataset.bannerSignature33=signature;
+ const bg=()=>image?`<span class="eventPreviewBackground"><img src="${escapeHtml(image)}" alt=""><span></span></span>`:'';
+ root.innerHTML=`<div class="eventPreviewHeading">Ciao, Giulia!</div><div class="eventPreviewCard eventPreviewSurface" style="color:${safeHex(f.eventTextColor,'#563672')}">${bg()}<div class="eventPreviewThumb">${image?`<img src="${escapeHtml(image)}" alt="">`:'◷'}</div><div><strong>${escapeHtml(f.eventTitle||'Il tuo evento')}</strong><span class="eventPreviewClock">${clock}</span></div>${live&&f.giftEnabled?'<figure class="eventGiftPreviewArt"><img class="eventGiftPreviewBanner" src="icon/milo-gift-bust.png" alt="Milo con un regalo"><figcaption>Clicca qui per ricevere il regalo</figcaption></figure>':''}</div><div class="eventPreviewPromo">${linked&&getPromoImageUrl(linked)?`<img class="eventPreviewPromoPhoto" src="${escapeHtml(getPromoImageUrl(linked))}" alt="">`:''}<div class="eventPreviewPromoCopy eventPreviewSurface">${linked&&live?bg():''}<small>Promozione collegata</small><strong>${escapeHtml(linked?.title||'Nessuna promozione collegata')}</strong></div></div>`;
+}
+// END RELEASE33
 /* Monthly mission editor. No changes to legacy approval / point handlers. */
 let missionMonth = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit'}).format(new Date());
 let missionDraft = [], missionRevision = 0, missionLocked = false, missionLoading = false, missionBusy = false;
@@ -2562,7 +2692,7 @@ function chooseIconIndex(index){
     return;
   }
 
-  if(/\.mp4$/i.test(item.name)!==['eventThemeVideo','eventIntroVideo'].includes(iconPickerTarget)){showToast('Scegli un file del tipo corretto','bad');return;}
+  if(/\.mp4$/i.test(item.name)!==['eventThemeVideo','eventIntroVideo','themeVideo33','themeIntroVideo33'].includes(iconPickerTarget)){showToast('Scegli un file del tipo corretto','bad');return;}
   chooseIconUrl(item.url);
 }
 function chooseIconUrl(url){
@@ -2582,6 +2712,7 @@ function chooseIconUrl(url){
   }
 
   updateImagePreview(iconPickerTarget, cleanUrl);
+  if(THEME_FIELDS33.includes(iconPickerTarget))themeChanged33();
   if(['eventImage','eventThemeImage','eventThemeVideo','eventIntroImage','eventIntroVideo'].includes(iconPickerTarget)){eventMediaSelected(iconPickerTarget);rememberEventDraft();previewEventDraft();}
   if(iconPickerTarget === "noticeImage") {const box=document.getElementById("noticeImage_preview");if(box)box.innerHTML=`<img class="noticeMediaPreview" src="${escapeHtml(cleanUrl)}" alt="Anteprima avviso">`;}
   showToast("✅ Immagine selezionata", "ok");
@@ -2629,7 +2760,7 @@ function renderIconPicker(){
     document.body.appendChild(root);
   }
 
-  const wantsVideo=['eventThemeVideo','eventIntroVideo'].includes(iconPickerTarget);
+  const wantsVideo=['eventThemeVideo','eventIntroVideo','themeVideo33','themeIntroVideo33'].includes(iconPickerTarget);
   const choices=iconFiles.map((f,index)=>({f,index})).filter(({f})=>/\.mp4$/i.test(f.name)===wantsVideo);
   const body = iconPickerLoading
     ? `<div class="adminEmpty">Caricamento immagini dal bucket icons...</div>`
@@ -3470,7 +3601,8 @@ async function rejectReward(id, title=""){
 }
 
 function setTab(tab){
-  rememberPanelDraft();rememberEventDraft();
+  if(themeBusy33||eventBusy)return;
+  rememberTheme33();rememberPanelDraft();rememberEventDraft();
   rememberMissionDraft();
   if(tab==='events')tab='appearance';
   if(tab==='appearance'){activeTab=tab;localStorage.setItem('kiosk_tab',tab);Promise.all([loadExperience(),loadEventSettings()]).then(()=>renderAll(true));return;}
@@ -3534,7 +3666,7 @@ function renderDashboard(data){
     ["manageRewards", "Premi"],
     ["manageNews", "Calendario gusti"],
     ["notices", "Avvisi"],
-    ["appearance", "Temi ed eventi"],
+    ["appearance", "Temi e banner"],
     ["images", "Immagini"],
     ["missions", "Missioni mensili"]
   ];
@@ -3571,7 +3703,7 @@ function renderDashboard(data){
             ? renderManageNews()
             : promoList;
 
-  const title = activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Temi ed eventi" : activeTab==="users"
+  const title = activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Temi e banner" : activeTab==="users"
     ? "Gestione utenti"
     : activeTab==="rewards"
       ? "Premi in attesa"
