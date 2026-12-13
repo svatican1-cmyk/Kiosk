@@ -1270,6 +1270,8 @@ input.adminInput[type="range"]:focus-visible{outline:2px solid #c5a6ef;outline-o
 @media(max-width:900px){.tv3-panel .workGrid{grid-template-columns:minmax(0,1fr)}.tv3-panel .tv3-previewPanel{position:static;order:0}.tv3-panel .tv3-sample h3{font-size:24px}}
 @media(max-width:500px){.tv3-panel .tv3-toggleGrid{grid-template-columns:minmax(0,1fr)}}
 /* END TV3 KIOSK STYLES */
+
+.kioskPollingStatus{margin:12px 0;padding:12px 14px;border:1px solid #dfd2ef;border-radius:12px;background:#f7f0ff;color:#322247;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}.kioskPollingStatus .buttonRow{margin:0}.kioskHoursDays{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}.kioskHoursDay{min-width:0;border:1px solid #e8dfd1;border-radius:14px;padding:14px}.kioskHoursDay legend{font-weight:700;padding:0 6px}.kioskHoursDay .formRow2{margin-top:12px}#promo-editor-card{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -1311,6 +1313,7 @@ const PROMO_BADGES = [['piu_richiesta','Più richiesta'],['novita','Novità'],['
 let experienceBusy = false, experienceLoadError = '', editingNoticeId = '';
 let pushStatus = { configured:false, message:'Verifica notifiche in corso…' };
 let actionFeedback = '';
+let editingPromoId='',editingPromoSnapshot=null;
 let pushJobs = [];
 try { pushJobs = JSON.parse(localStorage.getItem('kiosk_push_jobs_v1') || '[]'); if(!Array.isArray(pushJobs)) pushJobs=[]; } catch {}
 function rememberPushJobs(){ localStorage.setItem('kiosk_push_jobs_v1',JSON.stringify(pushJobs.slice(-40))); }
@@ -1431,8 +1434,9 @@ const THEME_PRESETS=[
 ];
 function renderAppearance(){return renderEvents();}
 function safeHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value))?value:fallback;}
-function presetOptions(){return `<option value="">Nuova promozione / campi vuoti</option>${promoPresets.length?`<optgroup label="Modelli salvati">${promoPresets.map((p,i)=>`<option value="saved:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}${promotions.length?`<optgroup label="Riprendi una promozione esistente">${promotions.map((p,i)=>`<option value="live:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}`;}
+function presetOptions(){return `<option value="">Nuova promozione / campi vuoti</option>${promoPresets.length?`<optgroup label="Modelli salvati">${promoPresets.map((p,i)=>`<option value="saved:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}${promotions.length?`<optgroup label="Usa una promo come base per crearne una nuova">${promotions.map((p,i)=>`<option value="live:${i}">${escapeHtml(p.title)}</option>`).join('')}</optgroup>`:''}`;}
 function fillPromoPreset(value){
+  if(editingPromoId)return;
   const [source,index]=value.split(':'),p=source==='saved'?promoPresets[Number(index)]:source==='live'?promotions[Number(index)]:null;
   const data=p||{};for(const[id,key,fallback]of [['admPromoTitle','title',''],['admPromoDesc','desc',data.description||''],['admPromoPoints','points',1],['admPromoDays','durationDays',3],['admPromoBadge','badge',''],['admPromoPrice','priceLabel',''],['admPromoSavings','savingsEuro',Number(data.savingsCents||0)/100]])document.getElementById(id).value=data[key]??fallback;
   if(document.getElementById('admPromoLimit'))document.getElementById('admPromoLimit').value=data.stockLimit??'';
@@ -1516,7 +1520,7 @@ function promoCapacityMarkup(p,index){
  return `<details class="kioskDetails"><summary>Disponibilità${c?.total?` · ${c.remaining} su ${c.total} rimaste`:''}</summary><div class="detailsBody"><label><span class="fieldLabel">Riscatti totali disponibili · vuoto = illimitata</span><input class="adminInput" id="publishedCapacity${index}" type="number" min="1" max="100000" step="1" value="${escapeHtml(limit)}"></label>${c?`<div class="capacityStats"><span>Convalidati <b>${c.used}</b></span><span>In attesa <b>${c.reserved}</b></span><span>${c.active?'Attiva':'Sospesa'}</span></div>`:''}<button class="adminBtn secondary" ${managerBusy?'disabled':''} onclick="saveManagedPromoCapacity(${index})">Salva disponibilità</button></div></details>`;
 }
 
-function panelDraftKey(tab){return 'gelato-kiosk-panel-v31:'+tab;}
+function panelDraftKey(tab){return 'gelato-kiosk-panel-v31:'+tab+(tab==='managePromos'&&editingPromoId?':edit:'+encodeURIComponent(editingPromoId):'');}
 function rememberPanelDraft(){
  if(!document.querySelectorAll)return;
  if(!['managePromos'].includes(activeTab))return;
@@ -1525,7 +1529,7 @@ function rememberPanelDraft(){
 }
 function restorePanelDraft(){
  if(!['managePromos'].includes(activeTab))return;
- try{const values=JSON.parse(localStorage.getItem(panelDraftKey(activeTab))||'null');if(!values)return;for(const [id,v]of Object.entries(values)){const e=document.getElementById(id);if(e&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity')&&e.type!=='file'&&e.type!=='password'){e.value=v.value;if(e.type==='checkbox')e.checked=!!v.checked;}}}catch{}
+ try{const values=JSON.parse(localStorage.getItem(panelDraftKey(activeTab))||'null');if(!values)return;for(const [id,v]of Object.entries(values)){const e=document.getElementById(id);if(e&&e.id!=='managementMenu'&&!e.id.startsWith('publishedCapacity')&&e.type!=='file'&&e.type!=='password'){e.value=v.value;if(e.type==='checkbox')e.checked=!!v.checked;}}updateImagePreview('admPromoImage',readVal('admPromoImage'));}catch{}
 }
 function clearPanelDraft(tab){try{localStorage.removeItem(panelDraftKey(tab));}catch{}}
 function eventDraftKey(){return 'gelato-event-draft-v1:'+(eventEditId||'new');}
@@ -2099,7 +2103,7 @@ let totalCount = 0;
 let focusMode = false;
 let activeTab = (localStorage.getItem("kiosk_tab") || "promo");
 if(activeTab==='events')activeTab='appearance';
-if(!["promo","rewards","users","managePromos","manageRewards","manageNews","notices","appearance","events","images","missions","tv3"].includes(activeTab)) activeTab = "promo";
+if(!["promo","rewards","users","managePromos","manageRewards","manageNews","notices","appearance","events","images","missions","tv3","hours"].includes(activeTab)) activeTab = "promo";
 let pendingPromoIds = new Set();
 let pendingRewardIds = new Set();
 let online = true;
@@ -2276,7 +2280,7 @@ function isUsersSearchFocused(){
   return activeTab === "users" && document.activeElement && document.activeElement.id === "usersSearchInput";
 }
 function isManagementTab(){
-  return ["managePromos","manageRewards","manageNews","notices","appearance","events","images","missions","tv3"].includes(activeTab);
+  return ["managePromos","manageRewards","manageNews","notices","appearance","events","images","missions","tv3","hours"].includes(activeTab);
 }
 function isFormControlFocused(){
   const el = document.activeElement;
@@ -2522,6 +2526,7 @@ async function savePromotions(){
   if(error) throw error;
 }
 async function addManagedPromo(){
+  if(editingPromoId)return saveEditedManagedPromo();
   if(managerBusy) return;
 
   // IMPORTANTE:
@@ -3159,6 +3164,7 @@ function renderManageNews(){
 }
 
 function renderManagePromos(){
+  const editing=!!editingPromoId,v=promoEditorValues(),protectedAttrs=editing?'disabled aria-describedby="promo-edit-protected"':'';
   const disabled = managerBusy ? "disabled" : "";
   const list = (promotions || []).map((p, promoIndex) => {
     const promoImg = getPromoImageUrl(p);
@@ -3177,6 +3183,7 @@ function renderManagePromos(){
       <div class="inlineEdit" style="grid-column:1/-1"><label>Risparmio per riscatto (€)<input class="adminInput" id="publishedSavings${promoIndex}" type="text" inputmode="decimal" value="${escapeHtml(String(Number(p.savingsCents||0)/100))}" ${disabled}></label><button class="adminBtn secondary" ${disabled} onclick="saveManagedPromoSavings(${promoIndex})">Salva risparmio</button></div>
       ${promoCapacityMarkup(p,promoIndex)}<details class="kioskDetails"><summary>Collegamento alle missioni</summary><div class="detailsBody">${missionLinkControls('promoMission'+promoIndex,false,p)}</div></details>
       <div class="promoActionsMobile">
+        <button class="adminBtn secondary" ${disabled} data-promo-id="${escapeHtml(String(p.id))}" onclick="editManagedPromo(this.dataset.promoId)">Modifica promozione</button>
         <button class="adminBtn danger" ${disabled} onclick="removeManagedPromo('${escapeHtml(p.id)}')">Elimina promo</button>
       </div>
     </div></details>`;
@@ -3192,80 +3199,81 @@ function renderManagePromos(){
 
     ${feedbackMarkup()}
     <div class="promoMobileStack">
-      <div class="promoMobileCard">
+      <div class="promoMobileCard" id="promo-editor-card">
         <div class="promoMobileHead">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <div class="promoDayBadge">NEW</div>
+            <div class="promoDayBadge">${editing?'EDIT':'NEW'}</div>
             <div style="min-width:0;">
-              <div class="promoMobileTitle">Nuova promo</div>
-              <div class="promoMobileSub">Titolo, testo, periodo e immagine</div>
+              <div class="promoMobileTitle">${editing?'Modifica promozione':'Nuova promo'}</div>
+              <div class="promoMobileSub">${editing?'Testi e immagine · stessa promozione':'Titolo, testo, periodo e immagine'}</div>
             </div>
           </div>
         </div>
 
+        ${editing?'<div class="statusNote" id="promo-edit-protected">Modifica testi, immagine, badge, indicazione prezzo e visualizzazione del countdown. Punti, periodo e durata restano protetti per conservare le condizioni delle missioni. Risparmio, disponibilità e collegamenti alle missioni si gestiscono dai controlli della promo pubblicata.</div>':''}
         <div class="formGrid">
-          <label><span class="fieldLabel">Scegli una promozione preimpostata</span><select class="adminSelect" id="admPromoPreset" onchange="fillPromoPreset(this.value)">${presetOptions()}</select></label>
+          <label ${editing?'style="display:none"':''}><span class="fieldLabel">Scegli una promozione preimpostata</span><select class="adminSelect" id="admPromoPreset" ${editing?'disabled':''} onchange="fillPromoPreset(this.value)">${presetOptions()}</select></label>
           
           <label>
             <span class="fieldLabel">Titolo</span>
-            <input class="adminInput" id="admPromoTitle" placeholder="Es. Crêpe speciale">
+            <input class="adminInput" id="admPromoTitle" maxlength="200" value="${escapeHtml(editing?v.title:'')}" placeholder="Es. Crêpe speciale">
           </label>
 
           <label>
             <span class="fieldLabel">Descrizione</span>
-            <textarea class="adminTextarea" id="admPromoDesc" placeholder="Testo della promozione"></textarea>
+            <textarea class="adminTextarea" id="admPromoDesc" maxlength="5000" placeholder="Testo della promozione">${escapeHtml(editing?v.desc:'')}</textarea>
           </label>
 
-          <label><span class="fieldLabel">Prezzo / sconto di riferimento (facoltativo)</span><input class="adminInput" id="admPromoPrice" maxlength="80" placeholder="Es. sconto 0,50 €"></label>
+          <label><span class="fieldLabel">Prezzo / sconto di riferimento (facoltativo)</span><input class="adminInput" id="admPromoPrice" value="${escapeHtml(editing?v.price:'')}" maxlength="80" placeholder="Es. sconto 0,50 €"></label>
           <div class="formRow2">
             <label>
               <span class="fieldLabel">Punti assegnati</span>
-              <input class="adminInput" id="admPromoPoints" type="number" min="0" value="1">
+              <input class="adminInput" id="admPromoPoints" type="number" min="0" value="${editing?v.points:1}" ${protectedAttrs}>
             </label>
             <label>
               <span class="fieldLabel">Durata giorni</span>
-              <input class="adminInput" id="admPromoDays" type="number" min="1" value="3">
+              <input class="adminInput" id="admPromoDays" type="number" min="1" value="${editing?v.days:3}" ${protectedAttrs}>
             </label>
           </div>
 
           <div class="formRow2">
             <label>
               <span class="fieldLabel">Dal</span>
-              <input class="adminInput" id="admPromoFrom" type="datetime-local">
+              <input class="adminInput" id="admPromoFrom" type="datetime-local" value="${escapeHtml(editing?v.from:'')}" ${protectedAttrs}>
             </label>
             <label>
               <span class="fieldLabel">Fine promozione · ora italiana</span>
-              <input class="adminInput" id="admPromoTo" type="datetime-local">
+              <input class="adminInput" id="admPromoTo" type="datetime-local" value="${escapeHtml(editing?v.to:'')}" ${protectedAttrs}>
             </label>
           </div>
 
           <div>
             <span class="fieldLabel">Immagine</span>
             <div class="promoImageBox">
-              <div class="promoImagePreview" id="admPromoImage_preview"><span>🍦</span></div>
+              <div class="promoImagePreview" id="admPromoImage_preview">${editing&&v.image?`<img src="${escapeHtml(v.image)}" alt="Immagine attuale">`:'<span>🍦</span>'}</div>
               <div style="display:grid; gap:8px;">
                 <button type="button" class="adminBtn secondary" onclick="openIconPicker('admPromoImage')">Scegli immagine</button>
                 <button type="button" class="adminBtn danger" onclick="clearFlavorImage('admPromoImage')">Rimuovi immagine</button>
               </div>
             </div>
-            <input class="promoHiddenInput" id="admPromoImage" value="">
+            <input class="promoHiddenInput" id="admPromoImage" value="${escapeHtml(editing?v.image:'')}">
           </div>
 
-          <label><span class="fieldLabel">Disponibilità totale · vuoto = illimitata</span><input class="adminInput" id="admPromoLimit" type="number" min="1" max="100000" step="1" placeholder="Es. 50"></label>
-          <label class="checkLine"><input type="checkbox" id="admPromoCountdown" checked>Mostra conto alla rovescia fino alla fine della promo</label>
+          <label><span class="fieldLabel">Disponibilità totale · vuoto = illimitata</span><input class="adminInput" id="admPromoLimit" value="${escapeHtml(String(editing?v.limit:''))}" ${protectedAttrs} type="number" min="1" max="100000" step="1" placeholder="Es. 50"></label>
+          <label class="checkLine"><input type="checkbox" id="admPromoCountdown" ${!editing||v.countdown?'checked':''}>Mostra conto alla rovescia fino alla fine della promo</label>
           <label>
             <span class="fieldLabel">Badge opzionale</span>
             <select class="adminSelect" id="admPromoBadge">
               <option value="">Nessun badge</option>
-              ${PROMO_BADGES.map(([key,label])=>`<option value="${key}">${escapeHtml(label)}</option>`).join('')}
+              ${editing&&v.badge&&!PROMO_BADGES.some(([key])=>key===v.badge)?`<option value="${escapeHtml(v.badge)}" selected>${escapeHtml(v.badge)}</option>`:''}${PROMO_BADGES.map(([key,label])=>`<option value="${key}" ${editing&&v.badge===key?'selected':''}>${escapeHtml(label)}</option>`).join('')}
             </select>
           </label>
 
-          <label><span class="fieldLabel">Risparmio per riscatto (€)</span><input class="adminInput" id="admPromoSavings" type="number" min="0" max="1000" step="0.01" value="0"></label>
-          <details class="kioskDetails"><summary>Collegamento alle missioni</summary><div class="detailsBody">${missionLinkControls('promoMissionNew',true)}</div></details>
+          <label><span class="fieldLabel">Risparmio per riscatto (€)</span><input class="adminInput" id="admPromoSavings" type="number" min="0" max="1000" step="0.01" value="${editing?v.savings:0}" ${protectedAttrs}></label>
+          ${!editing?`<details class="kioskDetails"><summary>Collegamento alle missioni</summary><div class="detailsBody">${missionLinkControls('promoMissionNew',true)}</div></details>
           <details class="kioskDetails"><summary>Notifica</summary><div class="detailsBody"><label class="checkLine"><input type="checkbox" id="admPromoPush">Attiva notifica</label>${pushOptionsMarkup('promo')}</div></details>
-          <div class="statusNote">${escapeHtml(pushStatus.message)}</div>
-          <div class="buttonRow"><button class="adminBtn" ${disabled} onclick="addManagedPromo()">${managerBusy ? "Salvo..." : "Pubblica promozione"}</button><button class="adminBtn secondary" ${disabled} onclick="savePromoPreset()">Salva come modello</button></div>
+          <div class="statusNote">${escapeHtml(pushStatus.message)}</div>`:'<p class="adminHint">Il salvataggio aggiorna questa promo senza crearne un’altra e senza inviare notifiche automatiche.</p>'}
+          <div class="buttonRow"><button id="save-managed-promo" class="adminBtn" ${disabled} onclick="addManagedPromo()">${managerBusy ? "Salvo..." : editing?"Salva modifiche":"Pubblica promozione"}</button>${editing?`<button class="adminBtn secondary" ${disabled} onclick="cancelManagedPromoEdit()">Annulla modifica</button>`:`<button class="adminBtn secondary" ${disabled} onclick="savePromoPreset()">Salva come modello</button>`}</div>
         </div>
       </div>
 
@@ -3465,11 +3473,7 @@ async function startDashboard(){
   }
 
   renderAll(true);
-  setInterval(()=>{ loadRedemptions(); loadRewards(); },2000);
-  setInterval(()=>{ loadActivityStats(false); },30000);
-  loadRedemptions();
-  loadRewards();
-  loadActivityStats(true);
+  startKioskPolling();
   if(activeTab === "users") loadUsers(true);
   if(activeTab === "tv3") void TV3Admin.enter();
   if(activeTab === "events" || activeTab === "appearance") void loadEventSettings().then(()=>renderAll(true));
@@ -3479,6 +3483,7 @@ async function startDashboard(){
 }
 
 async function loadRedemptions(){
+  if(!staffVerified||!kioskControlsActive())return;
   try{
     const {data, error} = await sb
       .from("redemptions")
@@ -3534,6 +3539,7 @@ async function loadRedemptions(){
 
 
 async function loadRewards(){
+  if(!staffVerified||!kioskControlsActive())return;
   try{
     const { data, error } = await sb
       .from("loyalty_reward_redemptions")
@@ -3693,7 +3699,8 @@ function renderDashboard(data){
     ["appearance", "Temi e banner"],
     ["images", "Immagini"],
     ["missions", "Missioni mensili"],
-    ["tv3", "Pannello TV"]
+    ["tv3", "Pannello TV"],
+    ["hours", "Orari kiosk"]
   ];
   const managementActive = managementSections.some(([tab]) => tab === activeTab);
   const tabs = `<div class="tabs">
@@ -3716,7 +3723,7 @@ function renderDashboard(data){
 
   const activityCard = `<div class="container" id="activityCard"><div class="card chartShell"><div class="promo">Riepilogo convalide</div><div class="usageLead">Promo giornaliere convalidate e annullate • ultimi 7 giorni</div><div class="activityGridPro">${(activityStats.ready?activityStats.days:[]).map(d=>{ const total=Number(d.approved||0)+Number(d.canceled||0); const okPct=total?Math.round((Number(d.approved||0)/total)*100):0; return `<div class="activityDayCard"><div class="activityTop"><div><div class="activityDate">${escapeHtml(d.label)}</div><div class="activityLabel">Riepilogo giorno</div></div><div class="activityTotal">Totale ${total}</div></div><div class="activityCounts"><div class="activityCountBox ok"><b>${Number(d.approved||0)}</b><span>Convalidate</span></div><div class="activityCountBox bad"><b>${Number(d.canceled||0)}</b><span>Annullate</span></div></div><div class="activityBar" title="${okPct}% convalidate"><div class="activityBarFill" style="width:${okPct}%"></div></div>${total===0?`<div class="activityEmptyNote">Nessuna richiesta in questa data.</div>`:""}</div>`; }).join("") || `<div class="emptyBox">Caricamento riepilogo...</div>`}</div></div></div>`;
 
-  const main = activeTab==="tv3" ? TV3Admin.render() : activeTab==="events" ? renderEvents() : activeTab==="missions" ? renderMissions() : activeTab==="images" ? renderMediaLibrary() : activeTab==="notices" ? renderNotices() : activeTab==="appearance" ? renderAppearance() : activeTab==="users"
+  const main = activeTab==="hours" ? renderKioskHours() : activeTab==="tv3" ? TV3Admin.render() : activeTab==="events" ? renderEvents() : activeTab==="missions" ? renderMissions() : activeTab==="images" ? renderMediaLibrary() : activeTab==="notices" ? renderNotices() : activeTab==="appearance" ? renderAppearance() : activeTab==="users"
     ? usersList
     : activeTab==="rewards"
       ? rewardsList
@@ -3728,7 +3735,7 @@ function renderDashboard(data){
             ? renderManageNews()
             : promoList;
 
-  const title = activeTab==="tv3" ? "Pannello TV" : activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Temi e banner" : activeTab==="users"
+  const title = activeTab==="hours" ? "Orari kiosk" : activeTab==="tv3" ? "Pannello TV" : activeTab==="events" ? "Eventi" : activeTab==="missions" ? "Missioni mensili" : activeTab==="images" ? "Raccolta immagini" : activeTab==="notices" ? "Avvisi ai clienti" : activeTab==="appearance" ? "Temi e banner" : activeTab==="users"
     ? "Gestione utenti"
     : activeTab==="rewards"
       ? "Premi in attesa"
@@ -3740,7 +3747,7 @@ function renderDashboard(data){
             ? "Gestione novità"
             : "Convalide in attesa";
   const showActivity = activeTab === "promo" || activeTab === "rewards" || activeTab === "users";
-  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
+  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${kioskPollingStatusMarkup()}${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
   restorePanelDraft();refreshRangeControls();
   if(activeTab === "events" || activeTab === "appearance") previewEventDraft();
   if(activeTab === "users") setTimeout(filterUserRowsInDom, 0);
@@ -3927,11 +3934,130 @@ function renderBootError(message){
   try{const p=await readConfigFile('promotions.json',null);if(!Array.isArray(p))throw Error('Catalogo non disponibile');service='Dati pubblici raggiungibili';}catch{service='Dati pubblici non raggiungibili';}
   const node=$('service');if(node)node.textContent=service;
  }
- if(typeof root.setInterval==='function')root.setInterval(()=>{if(activeTab==='tv3'&&!busy)void checkStatus();},60000);
+ if(typeof root.setInterval==='function')root.setInterval(()=>{if(activeTab==='tv3'&&!busy&&staffVerified&&kioskControlsActive())void checkStatus();},60000);
  root.TV3Admin={render,enter,afterRender,save,reload:()=>load(true),upload,fileChosen,optimize,exportJSON,clear,preview};
 })(window);
 
 // END TV3 KIOSK MODULE
+
+// Editing an existing record never creates a new promotion or changes mission conditions.
+function promoEditorValues(){
+ const p=editingPromoSnapshot||{};
+ return {title:p.title||'',desc:p.desc??p.description??'',image:getPromoImageUrl(p),price:p.priceLabel||'',badge:p.badge||'',points:p.points??p.cost_points??1,days:p.durationDays??p.days??3,from:promoEditorDate(p.active_from,p.activeFrom),to:promoEditorDate(p.active_to,p.activeTo),limit:p.stockLimit??'',savings:Number(p.savingsCents||0)/100,countdown:p.showCountdown===true};
+}
+function promoEditorDate(value,stamp){
+ if(typeof value==='string'&&value)return /^\d{4}-\d{2}-\d{2}$/.test(value)?value+'T00:00':localDateValue(value);
+ return Number.isFinite(Number(stamp))&&stamp!=null?localDateValue(new Date(Number(stamp)).toISOString()):'';
+}
+function promoEditableFields(){return {title:readVal('admPromoTitle'),desc:readVal('admPromoDesc'),image:readVal('admPromoImage'),price:readVal('admPromoPrice'),badge:readVal('admPromoBadge'),countdown:!!document.getElementById('admPromoCountdown')?.checked};}
+function promoEditHasChanges(){
+ if(!editingPromoId||activeTab!=='managePromos'||!document.getElementById('admPromoTitle'))return false;
+ const f=promoEditableFields(),v=promoEditorValues();return ['title','desc','image','price','badge','countdown'].some(k=>f[k]!==v[k]);
+}
+function editManagedPromo(id){
+ if(!staffVerified||managerBusy)return;
+ const item=promotions.find(p=>String(p.id)===String(id));if(!item)return showToast('Promozione non più disponibile: ricarica la sezione.','bad');
+ if(editingPromoId&&promoEditHasChanges()&&!confirm('Lasciare le modifiche non salvate e aprire un’altra promozione?'))return;
+ rememberPanelDraft();editingPromoId=String(item.id);editingPromoSnapshot=JSON.parse(JSON.stringify(item));clearPanelDraft('managePromos');actionFeedback='Stai modificando la stessa promozione. Identificativo e collegamenti alle missioni sono conservati.';renderAll(true);document.getElementById('promo-editor-card')?.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function cancelManagedPromoEdit(force=false){
+ if(managerBusy)return;
+ if(!force&&promoEditHasChanges()&&!confirm('Annullare le modifiche non salvate? La promozione pubblicata resta invariata.'))return;
+ clearPanelDraft('managePromos');editingPromoId='';editingPromoSnapshot=null;actionFeedback='';renderAll(true);
+}
+function buildEditedPromo(current,form){
+ const next=JSON.parse(JSON.stringify(current)),base=promoEditorValues();
+ if(!form.title||form.title.length>200||form.desc.length>5000||form.price.length>80)throw Error('Controlla titolo, descrizione e indicazione prezzo: un campo è vuoto o troppo lungo.');
+ if(form.image!==base.image&&form.image&&!/^https:\/\/[^\s"'<>]+$/i.test(form.image))throw Error('Scegli un’immagine HTTPS dalla raccolta.');
+ if(form.badge&&!PROMO_BADGES.some(([key])=>key===form.badge)&&form.badge!==base.badge)throw Error('Badge non valido.');
+ let changed=false;
+ if(form.title!==base.title){next.title=form.title;changed=true;}
+ if(form.desc!==base.desc){next.desc=form.desc;next.description=form.desc;changed=true;}
+ if(form.image!==base.image){for(const key of ['iconUrl','icon_url','image_url','imageUrl'])next[key]=form.image||null;changed=true;}
+ if(form.price!==base.price){next.priceLabel=form.price;changed=true;}
+ if(form.badge!==base.badge){next.badge=form.badge||null;changed=true;}
+ if(form.countdown!==base.countdown){next.showCountdown=form.countdown;changed=true;}
+ if(changed)next.updatedAt=new Date().toISOString();
+ return {next,changed};
+}
+async function saveEditedManagedPromo(){
+ if(!staffVerified||managerBusy||!editingPromoId||!editingPromoSnapshot)return;
+ const id=editingPromoId,baseline=JSON.stringify(editingPromoSnapshot),form=promoEditableFields();let patch;
+ try{patch=buildEditedPromo(editingPromoSnapshot,form);}catch(e){showToast(e.message,'bad');return;}
+ if(!patch.changed){showToast('Non ci sono modifiche da salvare.','ok');return;}
+ rememberPanelDraft();managerBusy=true;document.querySelectorAll('#promo-editor-card input,#promo-editor-card select,#promo-editor-card textarea,#promo-editor-card button').forEach(el=>el.disabled=true);const button=document.getElementById('save-managed-promo');if(button){button.disabled=true;button.textContent='Salvo modifiche…';}
+ let attempted=false;
+ try{
+  const latest=await readConfigFile('promotions.json',null);if(!Array.isArray(latest))throw Error('Catalogo non leggibile. Nessuna modifica inviata.');
+  promotions=latest;const index=latest.findIndex(p=>String(p.id)===id);if(index<0)throw Error('La promozione è stata rimossa da un altro dispositivo. La bozza resta disponibile.');
+  if(JSON.stringify(latest[index])!==baseline)throw Error('La promozione è cambiata su un altro dispositivo. Riaprila dalla lista prima di riprovare; nessuna modifica inviata.');
+  const next=buildEditedPromo(latest[index],form).next;latest[index]=next;
+  attempted=true;await writeConfigFile('promotions.json',latest);
+  const verified=await readConfigFile('promotions.json',null);if(Array.isArray(verified))promotions=verified;if(!Array.isArray(verified)||JSON.stringify(verified.find(p=>String(p.id)===id))!==JSON.stringify(next))throw Error('Rilettura non confermata: ricarica le promozioni prima di riprovare.');
+  promotions=verified;clearPanelDraft('managePromos');editingPromoId='';editingPromoSnapshot=null;
+  actionFeedback='Promozione aggiornata e verificata. Identificativo, periodo, punti, disponibilità e collegamenti alle missioni conservati. La vecchia immagine resta nella raccolta finché non decidi di eliminarla.';showToast('Modifiche salvate: stessa promozione, missioni conservate.','ok');
+ }catch(e){actionFeedback=(attempted?'Salvataggio da verificare: ricarica le promozioni prima di riprovare. ':'Nessuna modifica inviata. ')+e.message;showToast(actionFeedback,'bad');}
+ finally{managerBusy=false;renderAll(true);}
+}
+
+const KIOSK_HOURS_KEY='gelato-kiosk-operating-hours-v1',KIOSK_OVERRIDE_KEY='gelato-kiosk-extra-opening-until-v1';
+const KIOSK_WEEK=[['mon','Lunedì'],['tue','Martedì'],['wed','Mercoledì'],['thu','Giovedì'],['fri','Venerdì'],['sat','Sabato'],['sun','Domenica']];
+const KIOSK_DEFAULT_HOURS={version:1,enabled:true,timeZone:'Europe/Rome',days:Object.fromEntries(KIOSK_WEEK.map(([key])=>[key,key==='wed'?[]:[['10:00','00:00']]]))};
+const kioskRomeFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function validateKioskHours(raw){
+ if(!raw||raw.version!==1||typeof raw.enabled!=='boolean'||raw.timeZone!=='Europe/Rome'||!raw.days)throw Error('Impostazioni orari non valide.');
+ const clean={version:1,enabled:raw.enabled,timeZone:'Europe/Rome',days:{}};
+ for(const [key]of KIOSK_WEEK){const slots=raw.days[key];if(!Array.isArray(slots)||slots.length>2)throw Error('Scegli al massimo due fasce per giorno.');clean.days[key]=slots.map(slot=>{if(!Array.isArray(slot)||slot.length!==2||!slot.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))throw Error('Inserisci gli orari nel formato ore:minuti.');if(slot[0]===slot[1]&&slot[0]!=='00:00')throw Error('L’apertura e la chiusura devono essere diverse.');return [...slot];});}
+ return clean;
+}
+let kioskHours=JSON.parse(JSON.stringify(KIOSK_DEFAULT_HOURS)),kioskExtraUntil=0;
+try{const raw=localStorage.getItem(KIOSK_HOURS_KEY);if(raw)kioskHours=validateKioskHours(JSON.parse(raw));const extra=Number(localStorage.getItem(KIOSK_OVERRIDE_KEY));if(extra>Date.now()&&extra<=Date.now()+3600000)kioskExtraUntil=extra;}catch{}
+function kioskMinute(value){const [h,m]=value.split(':').map(Number);return h*60+m;}
+function kioskClock(date){const parts=kioskRomeFormatter.formatToParts(new Date(date)),value=k=>parts.find(p=>p.type===k)?.value;return {day:String(value('weekday')).toLowerCase(),minute:(Number(value('hour'))%24)*60+Number(value('minute'))};}
+function kioskScheduledOpen(date=Date.now(),config=kioskHours){
+ if(!config.enabled)return true;const {day,minute}=kioskClock(date),index=KIOSK_WEEK.findIndex(([key])=>key===day);if(index<0)return true;
+ const previous=KIOSK_WEEK[(index+6)%7][0];
+ return config.days[day].some(([from,to])=>{const a=kioskMinute(from),b=kioskMinute(to);return b===0?minute>=a:b>a?minute>=a&&minute<b:minute>=a;})||config.days[previous].some(([from,to])=>{const a=kioskMinute(from),b=kioskMinute(to);return b>0&&b<a&&minute<b;});
+}
+function kioskControlsActive(now=Date.now()){return kioskScheduledOpen(now)||kioskExtraUntil>now;}
+function kioskPollingStatusContent(){
+ const now=Date.now(),extra=kioskExtraUntil>now,open=kioskControlsActive(now),text=extra?'Apertura straordinaria fino alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(kioskExtraUntil)):open?(kioskHours.enabled?'Controlli attivi · aggiornamento ogni 2 secondi':'Controlli sempre attivi · aggiornamento ogni 2 secondi'):'Fuori orario · controlli automatici in pausa';
+ return `<span role="status">${text}</span><div class="buttonRow">${!open?'<button class="adminBtn" onclick="activateKioskExtraHour()">Riattiva per un’ora</button>':''}${extra?'<button class="adminBtn secondary" onclick="endKioskExtraHour()">Torna agli orari</button>':''}<button class="adminBtn secondary" onclick="setTab('hours')">Orari kiosk</button></div>`;
+}
+function kioskPollingStatusMarkup(){return '<div id="kiosk-polling-status" class="kioskPollingStatus">'+kioskPollingStatusContent()+'</div>';}
+function updateKioskPollingStatus(){const node=document.getElementById('kiosk-polling-status');if(node){const html=kioskPollingStatusContent();if(node.innerHTML!==html)node.innerHTML=html;}}
+function renderKioskHours(){
+ return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Orari di attività del kiosk</div><p>Ora italiana, Europe/Rome: il cambio tra ora solare e legale è automatico. Negli orari di apertura le richieste si aggiornano ogni due secondi; durante la chiusura i controlli periodici vengono sospesi. Le azioni che esegui manualmente restano disponibili.</p><label class="checkLine"><input type="checkbox" id="kioskHoursEnabled" ${kioskHours.enabled?'checked':''}>Usa gli orari di apertura</label><p class="adminHint">00:00 come chiusura indica mezzanotte. La seconda fascia è facoltativa, per una pausa durante il giorno. Le fasce che terminano dopo mezzanotte appartengono al giorno di apertura.</p><div class="kioskHoursDays">${KIOSK_WEEK.map(([key,label])=>{const slots=kioskHours.days[key];return `<fieldset class="kioskHoursDay"><legend>${label}</legend><label class="checkLine"><input type="checkbox" id="hours-${key}-open" ${slots.length?'checked':''}>Aperto</label>${[0,1].map(i=>`<div class="formRow2"><label><span class="fieldLabel">${i?'Seconda apertura':'Apertura'}</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-from" value="${slots[i]?.[0]||''}"></label><label><span class="fieldLabel">Chiusura</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-to" value="${slots[i]?.[1]||''}"></label></div>`).join('')}</fieldset>`;}).join('')}</div><div class="buttonRow"><button class="adminBtn" onclick="saveKioskHours()">Salva orari su questo kiosk</button><button class="adminBtn secondary" onclick="resetKioskHours()">Ripristina 10:00–mezzanotte, mercoledì chiuso</button></div><p class="statusNote">Gli orari sono salvati in questo browser. Se usi più dispositivi, impostali su ciascun kiosk. L’app dei clienti e le operazioni automatiche del server non vengono sospese.</p><p id="kiosk-hours-feedback" role="status"></p></div></div>`;
+}
+function saveKioskHours(){
+ if(!staffVerified)return;
+ try{const raw={version:1,enabled:!!document.getElementById('kioskHoursEnabled')?.checked,timeZone:'Europe/Rome',days:{}};
+ for(const [key,label]of KIOSK_WEEK){raw.days[key]=[];if(!document.getElementById('hours-'+key+'-open')?.checked)continue;for(let i=0;i<2;i++){const from=readVal(`hours-${key}-${i}-from`),to=readVal(`hours-${key}-${i}-to`);if(!from&&!to&&i===1)continue;if(!from||!to)throw Error('Completa apertura e chiusura per '+label+'.');raw.days[key].push([from,to]);}}
+ const clean=validateKioskHours(raw);localStorage.setItem(KIOSK_HOURS_KEY,JSON.stringify(clean));kioskHours=clean;startKioskPolling();renderAll(true);showToast('Orari salvati su questo kiosk.','ok');
+ }catch(e){const node=document.getElementById('kiosk-hours-feedback');if(node)node.textContent=e.message;showToast('Orari non salvati: '+e.message,'bad');}
+}
+function resetKioskHours(){if(!staffVerified||!confirm('Ripristinare 10:00–mezzanotte tutti i giorni, con mercoledì chiuso?'))return;localStorage.removeItem(KIOSK_HOURS_KEY);kioskHours=JSON.parse(JSON.stringify(KIOSK_DEFAULT_HOURS));endKioskExtraHour();renderAll(true);}
+function activateKioskExtraHour(){if(!staffVerified)return;kioskExtraUntil=Date.now()+3600000;try{localStorage.setItem(KIOSK_OVERRIDE_KEY,String(kioskExtraUntil));}catch{}startKioskPolling();updateKioskPollingStatus();showToast('Controlli riattivati per un’ora.','ok');}
+function endKioskExtraHour(){kioskExtraUntil=0;try{localStorage.removeItem(KIOSK_OVERRIDE_KEY);}catch{}startKioskPolling();updateKioskPollingStatus();}
+let kioskPollTimer=null,kioskPollGeneration=0,kioskPollBusy={requests:false,rewards:false,stats:false,catalog:false},kioskWasActive=false,kioskLastStats=0;
+function startKioskPolling(){clearTimeout(kioskPollTimer);kioskPollGeneration++;void kioskPollingTick(kioskPollGeneration);}
+function kioskPollingTick(generation){
+ if(generation!==kioskPollGeneration)return Promise.resolve();
+ const allowed=staffVerified&&kioskControlsActive(),opening=allowed&&!kioskWasActive;kioskWasActive=allowed;updateKioskPollingStatus();const jobs=[];
+ const launch=(key,load)=>{if(kioskPollBusy[key])return;kioskPollBusy[key]=true;const job=Promise.resolve().then(load).catch(e=>console.warn('Aggiornamento kiosk:',e.message)).finally(()=>{kioskPollBusy[key]=false;});jobs.push(job);};
+ if(allowed){
+  launch('requests',loadRedemptions);launch('rewards',loadRewards);
+  if(opening)launch('catalog',loadPromotions);
+  if(!kioskPollBusy.stats&&(opening||Date.now()-kioskLastStats>=30000)){kioskLastStats=Date.now();launch('stats',()=>loadActivityStats(false));}
+ }
+ // Each stream has its own lock. Slow statistics or rewards never hold up checkout requests.
+ kioskPollTimer=setTimeout(()=>void kioskPollingTick(generation),allowed?2000:Math.max(250,60000-Date.now()%60000));
+ return Promise.all(jobs);
+}
+// Returning to the kiosk refreshes immediately during business hours, without duplicate timers.
+window.addEventListener('focus',()=>{if(staffVerified)startKioskPolling();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&staffVerified)startKioskPolling();});
+
 
 if(!sb){
   renderBootError(window.__kioskBootError || "Supabase non inizializzato.");
