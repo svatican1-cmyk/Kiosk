@@ -1272,6 +1272,24 @@ input.adminInput[type="range"]:focus-visible{outline:2px solid #c5a6ef;outline-o
 /* END TV3 KIOSK STYLES */
 
 .kioskPollingStatus{margin:12px 0;padding:12px 14px;border:1px solid #dfd2ef;border-radius:12px;background:#f7f0ff;color:#322247;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}.kioskPollingStatus .buttonRow{margin:0}.kioskHoursDays{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}.kioskHoursDay{min-width:0;border:1px solid #e8dfd1;border-radius:14px;padding:14px}.kioskHoursDay legend{font-weight:700;padding:0 6px}.kioskHoursDay .formRow2{margin-top:12px}#promo-editor-card{scroll-margin-top:16px}
+/* Two compact status badges replace the separate polling banner. */
+.header .staffBrand small{display:none}
+.header .staffBar{margin-bottom:8px}
+.header .toprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.header .kioskPollingStatus{display:contents}
+.header .kioskControlsBadge{font:inherit;font-size:14px;font-weight:700;line-height:normal;cursor:pointer;margin:0}
+.header .badge{min-height:32px;box-sizing:border-box}
+.header .badge .dot{flex:0 0 10px}
+.header .badge.onlinePulse{animation:none}
+.header .badge.onlinePulse>.dot{animation:kioskOnlineDotPulse 1.6s ease-in-out infinite}
+@keyframes kioskOnlineDotPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.kioskVideoThumb{position:relative;display:block;width:100%;aspect-ratio:1/1;min-width:0;overflow:hidden;border-radius:12px;background:#0c0c0e}
+.kioskVideoThumb video,.kioskVideoThumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:auto;margin:0;background:#0c0c0e}
+.kioskVideoHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:11px;color:#c5bdcf}
+.kioskVideoPlay{position:absolute;bottom:6px;right:6px;background:#000b;color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:12px}
+@media(prefers-reduced-motion:reduce){.header .badge.onlinePulse>.dot{animation:none}}
+@media(max-width:600px){.header{padding:12px 14px}.header .staffBrand{font-size:23px}.header .toprow{margin:6px 0 8px}}
+
 </style>
 </head>
 <body>
@@ -1480,7 +1498,7 @@ async function listMediaFiles(prefix='',depth=0){
  for(let offset=0;;offset+=100){const {data,error}=await sb.storage.from('icons').list(prefix,{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(error)throw error;for(const file of data||[]){const path=prefix?prefix+'/'+file.name:file.name;if(!file.id){result.push(...await listMediaFiles(path,depth+1));}else if(/\.(png|jpe?g|webp|gif|svg|mp4)$/i.test(file.name)){result.push({name:path,url:publicIconUrl(path),size:Number(file.metadata?.size)||0});}}if(result.length>5000)throw new Error('Raccolta troppo grande: suddividi le immagini.');if((data||[]).length<100)break;}
  return result;
 }
-function renderMediaLibrary(){return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Immagini e video della gelateria</div><label><span class="fieldLabel">Carica immagini (5 MB), MP4 (20 MB) o MOV/M4V (100 MB)</span><input class="adminInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-m4v,.mov,.MOV,.m4v" multiple ${mediaBusy?'disabled':''} onchange="uploadMedia(this)"></label><button class="adminBtn secondary" ${mediaBusy?'disabled':''} onclick="refreshMedia()">Aggiorna raccolta</button>${mediaError?`<p role="alert">${escapeHtml(mediaError)}</p>`:''}${mediaBusy?'<p role="status">Caricamento in corso…</p>':''}<div class="mediaGrid">${mediaFiles.map((f,i)=>`<article class="mediaTile"><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">${/\.mp4$/i.test(f.name)?`<video src="${escapeHtml(f.url)}" muted playsinline preload="metadata"></video>`:`<img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.name)}" loading="lazy">`}</a><div class="mediaInfo"><small>${escapeHtml(f.name)} · ${Math.round(f.size/1024)} KB</small><button class="adminBtn danger" ${mediaBusy?'disabled':''} onclick="deleteMedia(${i})">Elimina</button></div></article>`).join('')||(!mediaBusy?'<p>Nessuna immagine trovata.</p>':'')}</div></div></div>`;}
+function renderMediaLibrary(){return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Immagini e video della gelateria</div><label><span class="fieldLabel">Carica immagini (5 MB), MP4 (20 MB) o MOV/M4V (100 MB)</span><input class="adminInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-m4v,.mov,.MOV,.m4v" multiple ${mediaBusy?'disabled':''} onchange="uploadMedia(this)"></label><button class="adminBtn secondary" ${mediaBusy?'disabled':''} onclick="refreshMedia()">Aggiorna raccolta</button>${mediaError?`<p role="alert">${escapeHtml(mediaError)}</p>`:''}${mediaBusy?'<p role="status">Caricamento in corso…</p>':''}<div class="mediaGrid">${mediaFiles.map((f,i)=>`<article class="mediaTile"><a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">${/\.mp4$/i.test(f.name)?kioskVideoThumbMarkup(f.url,f.name):`<img src="${escapeHtml(f.url)}" alt="${escapeHtml(f.name)}" loading="lazy">`}</a><div class="mediaInfo"><small>${escapeHtml(f.name)} · ${Math.round(f.size/1024)} KB</small><button class="adminBtn danger" ${mediaBusy?'disabled':''} onclick="deleteMedia(${i})">Elimina</button></div></article>`).join('')||(!mediaBusy?'<p>Nessuna immagine trovata.</p>':'')}</div></div></div>`;}
 async function refreshMedia(){if(mediaBusy)return;mediaBusy=true;mediaError='';renderAll(true);try{mediaFiles=await listMediaFiles();iconFiles=mediaFiles;}catch(e){mediaError='Impossibile leggere la raccolta: '+e.message;}finally{mediaBusy=false;if(activeTab==='images')renderAll(true);}}
 async function uploadMedia(input){if(mediaBusy||!staffVerified)return;const files=Array.from(input.files||[]);if(!files.length)return;mediaBusy=true;mediaError='';renderAll(true);let uploaded=0;try{for(const original of files){const prepared=await prepareKioskUpload(original),path='media-'+crypto.randomUUID()+'.'+prepared.ext;const {error}=await sb.storage.from('icons').upload(path,prepared.file,{upsert:false,contentType:prepared.contentType});if(error)throw error;uploaded++;}showToast(uploaded+' file caricati.','ok');}catch(e){mediaError=e.message+(uploaded?' · '+uploaded+' file già caricati.':'');}finally{const savedError=mediaError;mediaBusy=false;await refreshMedia();if(savedError){mediaError=savedError;renderAll(true);}}}
 
@@ -2708,6 +2726,7 @@ async function openIconPicker(target){
   }
 }
 function closeIconPicker(){
+  disposeKioskVideoPreviews(document.getElementById("iconPickerRoot"));
   iconPickerTarget = null;
   const el = document.getElementById("iconPickerRoot");
   if(el) el.remove();
@@ -2742,7 +2761,7 @@ function chooseIconUrl(url){
   if(THEME_FIELDS33.includes(iconPickerTarget))themeChanged33();
   if(['eventImage','eventThemeImage','eventThemeVideo','eventIntroImage','eventIntroVideo'].includes(iconPickerTarget)){eventMediaSelected(iconPickerTarget);rememberEventDraft();previewEventDraft();}
   if(iconPickerTarget === "noticeImage") {const box=document.getElementById("noticeImage_preview");if(box)box.innerHTML=`<img class="noticeMediaPreview" src="${escapeHtml(cleanUrl)}" alt="Anteprima avviso">`;}
-  showToast("✅ Immagine selezionata", "ok");
+  showToast(["eventThemeVideo","eventIntroVideo","themeVideo33","themeIntroVideo33"].includes(iconPickerTarget)?"✅ Video selezionato":"✅ Immagine selezionata", "ok");
   closeIconPicker();
 }
 function updateImagePreview(inputId, url){
@@ -2750,6 +2769,10 @@ function updateImagePreview(inputId, url){
   if(!box) return;
 
   const cleanUrl = String(url || "").trim();
+  if(['eventThemeVideo','eventIntroVideo','themeVideo33','themeIntroVideo33'].includes(inputId)){
+    box.innerHTML=cleanUrl?`<video controls muted playsinline preload="metadata" src="${escapeHtml(cleanUrl.split('#')[0])}#t=0.1" style="width:100%;max-height:240px"></video>`:'<div class="pickerPreviewText">Nessun video selezionato</div>';
+    return;
+  }
 
   if(inputId.startsWith("flavorImage_")){
     box.innerHTML = cleanUrl
@@ -2781,6 +2804,7 @@ function clearFlavorImage(inputId){
 }
 function renderIconPicker(){
   let root = document.getElementById("iconPickerRoot");
+  disposeKioskVideoPreviews(root);
   if(!root){
     root = document.createElement("div");
     root.id = "iconPickerRoot";
@@ -2794,7 +2818,7 @@ function renderIconPicker(){
     : choices.length
       ? `<div class="pickerGrid">${choices.map(({f,index}) => `
           <button type="button" class="pickerItem" onclick="chooseIconIndex(${index})">
-            ${wantsVideo?`<video src="${escapeHtml(f.url)}" muted playsinline preload="metadata"></video>`:`<img src="${escapeHtml(f.url)}" crossorigin="anonymous" alt="${escapeHtml(f.name)}" loading="lazy">`}
+            ${wantsVideo?kioskVideoThumbMarkup(f.url,f.name):`<img src="${escapeHtml(f.url)}" crossorigin="anonymous" alt="${escapeHtml(f.name)}" loading="lazy">`}
             <div class="pickerName">${escapeHtml(f.name)}</div>
           </button>
         `).join("")}</div>`
@@ -2805,13 +2829,14 @@ function renderIconPicker(){
       <div class="pickerHead">
         <div>
           <div class="pickerTitle">Scegli ${wantsVideo?'video MP4':'immagine'}</div>
-          <div class="pickerSub">La tua raccolta di immagini</div>
+          <div class="pickerSub">${wantsVideo?'La tua raccolta di video · seleziona un’anteprima':'La tua raccolta di immagini'}</div>
         </div>
         <button type="button" class="adminBtn secondary" onclick="closeIconPicker()">Chiudi</button>
       </div>
       <div class="pickerBody">${body}</div>
     </div>
   </div>`;
+  initKioskVideoPreviews(root);
 }
 
 async function addManagedReward(){
@@ -3747,7 +3772,9 @@ function renderDashboard(data){
             ? "Gestione novità"
             : "Convalide in attesa";
   const showActivity = activeTab === "promo" || activeTab === "rewards" || activeTab === "users";
-  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk<small>Gelateria L’Altromare · Pannello staff</small></div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div><div class="title">${title}</div><div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div></div>${kioskPollingStatusMarkup()}${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
+  disposeKioskVideoPreviews(document.getElementById("app"));
+  document.getElementById("app").innerHTML = `<div class="header"><div class="staffBar"><div class="staffBrand">Kiosk</div><button class="adminBtn secondary" onclick="staffVerified=false;sb.auth.signOut().then(()=>location.reload())">Esci</button></div>${activeTab==='promo'||activeTab==='rewards'?'':`<div class="title">${title}</div>`}<div class="toprow"><div class="${statusBadgeClass}"><span class="${dotClass}"></span>${statusLabel}</div>${kioskPollingStatusMarkup()}</div>${tabs}${errText}</div>${main}${showActivity ? activityCard : ""}`;
+  initKioskVideoPreviews(document.getElementById("app"));
   restorePanelDraft();refreshRangeControls();
   if(activeTab === "events" || activeTab === "appearance") previewEventDraft();
   if(activeTab === "users") setTimeout(filterUserRowsInDom, 0);
@@ -3939,6 +3966,75 @@ function renderBootError(message){
 })(window);
 
 // END TV3 KIOSK MODULE
+// Static, lazy video thumbnails. No autoplay and no changes to remote files.
+const kioskVideoPosterCache = new Map();
+function kioskVideoThumbMarkup(url, name='Video'){
+ return `<div class="kioskVideoThumb" data-video-preview="${escapeHtml(url)}"><video muted playsinline preload="none" aria-label="${escapeHtml(name)}"></video><span class="kioskVideoHint">Caricamento anteprima…</span><span class="kioskVideoPlay" aria-hidden="true">▶</span></div>`;
+}
+function disposeKioskVideoPreviews(root){
+ if(root?._videoPreviewCleanup){root._videoPreviewCleanup();root._videoPreviewCleanup=null;}
+}
+function initKioskVideoPreviews(root){
+ if(!root)return;
+ disposeKioskVideoPreviews(root);
+ const nodes=Array.from(root.querySelectorAll('[data-video-preview]')),queue=[],running=new Set();
+ let stopped=false,active=0,observer;
+ function showPoster(node,url){
+  const picture=document.createElement('img');picture.alt='Anteprima video';picture.src=url;
+  node.querySelector('video')?.replaceWith(picture);node.querySelector('.kioskVideoHint')?.remove();node.dataset.previewState='ready';
+ }
+ function pump(){while(!stopped&&active<2&&queue.length)load(queue.shift());}
+ function load(node){
+  if(!node.isConnected)return;
+  active++;node.dataset.previewState='loading';
+  const video=node.querySelector('video'),url=node.dataset.videoPreview;let done=false,timer;
+  function release(){
+   clearTimeout(timer);video.onloadedmetadata=video.onloadeddata=video.onseeked=video.onerror=null;
+   video.pause();video.removeAttribute('src');video.load();running.delete(cancel);
+  }
+  function cancel(){if(done)return;done=true;release();active--;}
+  function finish(ok){
+   if(done)return;done=true;
+   if(ok){
+    try{
+     const canvas=document.createElement('canvas'),scale=Math.min(1,240/video.videoWidth,240/video.videoHeight);
+     canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+     canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+     const poster=canvas.toDataURL('image/jpeg',0.78);
+     kioskVideoPosterCache.set(url,poster);
+     if(kioskVideoPosterCache.size>40)kioskVideoPosterCache.delete(kioskVideoPosterCache.keys().next().value);
+     showPoster(node,poster);
+    }catch{ok=false;}
+   }
+   if(!ok){node.dataset.previewState='error';node.querySelector('.kioskVideoHint').textContent='Anteprima non disponibile';}
+   release();active--;pump();
+  }
+  running.add(cancel);
+  video.muted=true;video.playsInline=true;video.crossOrigin='anonymous';video.preload='auto';
+  video.onloadedmetadata=()=>{
+   const at=Number.isFinite(video.duration)?Math.min(0.1,video.duration/2):0.1;
+   if(at>0){try{video.currentTime=at;}catch{finish(false);}}
+   else if(video.readyState>=2)finish(true);
+  };
+  video.onseeked=()=>{if(video.readyState>=2&&video.videoWidth)finish(true);};
+  video.onloadeddata=()=>{if(!video.seeking&&video.currentTime>0&&video.videoWidth)finish(true);};
+  video.onerror=()=>finish(false);
+  timer=setTimeout(()=>finish(false),12000);
+  // The fragment also asks Safari to expose a frame before playback starts.
+  video.src=url.split('#')[0]+'#t=0.1';video.load();
+ }
+ function enqueue(node){
+  const cached=kioskVideoPosterCache.get(node.dataset.videoPreview);
+  if(cached){showPoster(node,cached);return;}
+  node.dataset.previewState='queued';queue.push(node);pump();
+ }
+ if('IntersectionObserver' in window){
+  observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}}, {rootMargin:'100px'});
+  nodes.forEach(node=>observer.observe(node));
+ }else nodes.forEach(enqueue);
+ root._videoPreviewCleanup=()=>{stopped=true;observer?.disconnect();queue.length=0;Array.from(running).forEach(cancel);};
+}
+
 
 // Editing an existing record never creates a new promotion or changes mission conditions.
 function promoEditorValues(){
@@ -4021,13 +4117,14 @@ function kioskScheduledOpen(date=Date.now(),config=kioskHours){
 }
 function kioskControlsActive(now=Date.now()){return kioskScheduledOpen(now)||kioskExtraUntil>now;}
 function kioskPollingStatusContent(){
- const now=Date.now(),extra=kioskExtraUntil>now,open=kioskControlsActive(now),text=extra?'Apertura straordinaria fino alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(kioskExtraUntil)):open?(kioskHours.enabled?'Controlli attivi · aggiornamento ogni 2 secondi':'Controlli sempre attivi · aggiornamento ogni 2 secondi'):'Fuori orario · controlli automatici in pausa';
- return `<span role="status">${text}</span><div class="buttonRow">${!open?'<button class="adminBtn" onclick="activateKioskExtraHour()">Riattiva per un’ora</button>':''}${extra?'<button class="adminBtn secondary" onclick="endKioskExtraHour()">Torna agli orari</button>':''}<button class="adminBtn secondary" onclick="setTab('hours')">Orari kiosk</button></div>`;
+ const now=Date.now(),extra=kioskExtraUntil>now,open=staffVerified&&kioskControlsActive(now),detail=extra?'Apertura straordinaria fino alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(kioskExtraUntil)):open?'Aggiornamento ogni 2 secondi':'Fuori orario: controlli automatici in pausa';
+ return `<button type="button" class="badge kioskControlsBadge" onclick="setTab('hours')" title="${escapeHtml(detail)} · Apri orari kiosk" aria-label="${open?'Controlli attivi':'Controlli in pausa'}. ${escapeHtml(detail)}. Apri orari kiosk"><span class="dot${open?'':' off'}" aria-hidden="true"></span>${open?'Controlli attivi':'Controlli in pausa'}</button>`;
 }
+function kioskHoursActionsMarkup(){return `<div class="buttonRow">${!kioskControlsActive()?'<button class="adminBtn" onclick="activateKioskExtraHour()">Riattiva per un’ora</button>':''}${kioskExtraUntil>Date.now()?'<button class="adminBtn secondary" onclick="endKioskExtraHour()">Torna agli orari</button>':''}</div>`;}
 function kioskPollingStatusMarkup(){return '<div id="kiosk-polling-status" class="kioskPollingStatus">'+kioskPollingStatusContent()+'</div>';}
-function updateKioskPollingStatus(){const node=document.getElementById('kiosk-polling-status');if(node){const html=kioskPollingStatusContent();if(node.innerHTML!==html)node.innerHTML=html;}}
+function updateKioskPollingStatus(){const node=document.getElementById('kiosk-polling-status');if(node){const html=kioskPollingStatusContent();if(node.innerHTML!==html)node.innerHTML=html;}const actions=document.getElementById('kiosk-hours-actions');if(actions){const html=kioskHoursActionsMarkup();if(actions.innerHTML!==html)actions.innerHTML=html;}}
 function renderKioskHours(){
- return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Orari di attività del kiosk</div><p>Ora italiana, Europe/Rome: il cambio tra ora solare e legale è automatico. Negli orari di apertura le richieste si aggiornano ogni due secondi; durante la chiusura i controlli periodici vengono sospesi. Le azioni che esegui manualmente restano disponibili.</p><label class="checkLine"><input type="checkbox" id="kioskHoursEnabled" ${kioskHours.enabled?'checked':''}>Usa gli orari di apertura</label><p class="adminHint">00:00 come chiusura indica mezzanotte. La seconda fascia è facoltativa, per una pausa durante il giorno. Le fasce che terminano dopo mezzanotte appartengono al giorno di apertura.</p><div class="kioskHoursDays">${KIOSK_WEEK.map(([key,label])=>{const slots=kioskHours.days[key];return `<fieldset class="kioskHoursDay"><legend>${label}</legend><label class="checkLine"><input type="checkbox" id="hours-${key}-open" ${slots.length?'checked':''}>Aperto</label>${[0,1].map(i=>`<div class="formRow2"><label><span class="fieldLabel">${i?'Seconda apertura':'Apertura'}</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-from" value="${slots[i]?.[0]||''}"></label><label><span class="fieldLabel">Chiusura</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-to" value="${slots[i]?.[1]||''}"></label></div>`).join('')}</fieldset>`;}).join('')}</div><div class="buttonRow"><button class="adminBtn" onclick="saveKioskHours()">Salva orari su questo kiosk</button><button class="adminBtn secondary" onclick="resetKioskHours()">Ripristina 10:00–mezzanotte, mercoledì chiuso</button></div><p class="statusNote">Gli orari sono salvati in questo browser. Se usi più dispositivi, impostali su ciascun kiosk. L’app dei clienti e le operazioni automatiche del server non vengono sospese.</p><p id="kiosk-hours-feedback" role="status"></p></div></div>`;
+ return `<div class="container"><div class="adminPanel"><div class="adminPanelTitle">Orari di attività del kiosk</div><div id="kiosk-hours-actions">${kioskHoursActionsMarkup()}</div><p>Ora italiana, Europe/Rome: il cambio tra ora solare e legale è automatico. Negli orari di apertura le richieste si aggiornano ogni due secondi; durante la chiusura i controlli periodici vengono sospesi. Le azioni che esegui manualmente restano disponibili.</p><label class="checkLine"><input type="checkbox" id="kioskHoursEnabled" ${kioskHours.enabled?'checked':''}>Usa gli orari di apertura</label><p class="adminHint">00:00 come chiusura indica mezzanotte. La seconda fascia è facoltativa, per una pausa durante il giorno. Le fasce che terminano dopo mezzanotte appartengono al giorno di apertura.</p><div class="kioskHoursDays">${KIOSK_WEEK.map(([key,label])=>{const slots=kioskHours.days[key];return `<fieldset class="kioskHoursDay"><legend>${label}</legend><label class="checkLine"><input type="checkbox" id="hours-${key}-open" ${slots.length?'checked':''}>Aperto</label>${[0,1].map(i=>`<div class="formRow2"><label><span class="fieldLabel">${i?'Seconda apertura':'Apertura'}</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-from" value="${slots[i]?.[0]||''}"></label><label><span class="fieldLabel">Chiusura</span><input class="adminInput" type="time" step="60" id="hours-${key}-${i}-to" value="${slots[i]?.[1]||''}"></label></div>`).join('')}</fieldset>`;}).join('')}</div><div class="buttonRow"><button class="adminBtn" onclick="saveKioskHours()">Salva orari su questo kiosk</button><button class="adminBtn secondary" onclick="resetKioskHours()">Ripristina 10:00–mezzanotte, mercoledì chiuso</button></div><p class="statusNote">Gli orari sono salvati in questo browser. Se usi più dispositivi, impostali su ciascun kiosk. L’app dei clienti e le operazioni automatiche del server non vengono sospese.</p><p id="kiosk-hours-feedback" role="status"></p></div></div>`;
 }
 function saveKioskHours(){
  if(!staffVerified)return;
