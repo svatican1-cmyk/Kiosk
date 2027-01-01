@@ -1530,7 +1530,7 @@ async function saveManagedPromoCapacity(index){
  if(limit!==null&&(!Number.isSafeInteger(limit)||limit<1||limit>100000)){showToast('Inserisci un numero intero da 1 a 100000, oppure lascia vuoto.','bad');return;}
  managerBusy=true;let serverSaved=false;
  try{const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:String(item.id),p_limit:limit,p_active:true});if(error)throw error;serverSaved=true;
- await loadPromotions();const current=promotions.find(p=>p.id===item.id);if(!current)throw Error('Promozione non più pubblicata');current.stockLimit=limit||undefined;await savePromotions();await loadPromoCapacities();managerBusy=false;showToast('Disponibilità salvata','ok');renderAll(true);
+ await loadPromotions();const current=promotions.find(p=>p.id===item.id);if(!current)throw Error('Promozione non più pubblicata');await savePromotions(promotions.map(p=>p===current?{...p,stockLimit:limit||undefined}:p));await loadPromoCapacities();managerBusy=false;showToast('Disponibilità salvata','ok');renderAll(true);
  }catch(e){showToast((serverSaved?'Disponibilità aggiornata sul server. Riprova il salvataggio del contenuto: ':'Salvataggio non riuscito: ')+String(e.message||e),'bad');}finally{managerBusy=false;}
 }
 function promoCapacityMarkup(p,index){
@@ -2476,14 +2476,30 @@ function updateUserRowPendingInDom(id, pending){
 }
 
 
+// Il catalogo è un JSON pubblico sovrascritto sullo stesso percorso.
+// cacheNonce evita una copia CDN obsoleta; no-store evita la cache del browser.
+let promoCatalogRevision = 0, promoCatalogWrite = null, promoCatalogNonce = 0;
+async function readFreshPromoCatalog(){
+  const nonce = Date.now() + '-' + (++promoCatalogNonce) + '-' + Math.random().toString(36).slice(2);
+  const res = await fetch(CONFIG_PUBLIC + 'promotions.json?cacheNonce=' + encodeURIComponent(nonce), {cache:'no-store'});
+  if(!res.ok) throw new Error('Impossibile caricare promotions.json (' + res.status + '). Riprova prima di salvare.');
+  const latest = await res.json();
+  if(!Array.isArray(latest) || latest.some(p=>!p || typeof p!=='object' || Array.isArray(p) || p.id==null))
+    throw new Error('Catalogo promozioni non valido. Nessuna modifica inviata.');
+  return latest;
+}
 async function loadPromotions(){
-  const res = await fetch("https://cbgwfngseoppybsbbwwo.supabase.co/storage/v1/object/public/config/promotions.json", { cache: "no-store" });
-  if(!res.ok){
-    const txt = await res.text();
-    throw new Error("Impossibile caricare promotions.json (" + res.status + "). URL: https://cbgwfngseoppybsbbwwo.supabase.co/storage/v1/object/public/config/promotions.json. Risposta: " + txt.slice(0,120));
+  // Una lettura già avviata non deve sovrascrivere una scrittura più recente.
+  if(promoCatalogWrite){await promoCatalogWrite;await loadPromoCapacities();return promotions;}
+  const revision = promoCatalogRevision;
+  const latest = await readFreshPromoCatalog();
+  if(revision !== promoCatalogRevision){
+    if(promoCatalogWrite) await promoCatalogWrite;
+  }else{
+    promotions = latest;
   }
-  promotions = await res.json();
   await loadPromoCapacities();
+  return promotions;
 }
 
 function makeId(prefix="item"){
@@ -2529,19 +2545,32 @@ function getPromoImageUrl(p){
 function getPromoBadgeForView(p){
   const raw=String(p?.badge || p?.badge_label || "").trim();return PROMO_BADGES.find(([key,label])=>key===raw||label.toLowerCase()===raw.toLowerCase())?.[1]||raw;
 }
-async function savePromotions(){
-  const payload = JSON.stringify(promotions, null, 2);
-  const file = new Blob([payload], { type: "application/json" });
-
-  const { error } = await sb.storage
-    .from("config")
-    .upload("promotions.json", file, {
-      cacheControl: "0",
-      contentType: "application/json",
-      upsert: true
-    });
-
-  if(error) throw error;
+async function savePromotions(nextCatalog){
+  if(promoCatalogWrite) throw new Error('Salvataggio promozioni già in corso.');
+  if(!Array.isArray(nextCatalog)) throw new Error('Catalogo promozioni non valido.');
+  const expected = JSON.parse(JSON.stringify(nextCatalog));
+  const signature = JSON.stringify(expected);
+  ++promoCatalogRevision;
+  // Un solo upload: in caso di ritardo si ripete la lettura, mai la scrittura.
+  const task = (async()=>{
+    await writeConfigFile('promotions.json', expected);
+    for(const delay of [0,500,1500,3000,6000]){
+      if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
+      try{
+        const verified = await readFreshPromoCatalog();
+        if(JSON.stringify(verified) === signature){
+          promotions = verified;
+          return verified;
+        }
+      }catch(e){console.warn('Verifica catalogo promozioni:',e);}
+    }
+    const error = new Error('Salvataggio inviato ma non confermato. Ricarica la lista e verifica prima di riprovare.');
+    error.promoUploadUnverified = true;
+    throw error;
+  })();
+  promoCatalogWrite = task;
+  try{return await task;}
+  finally{++promoCatalogRevision;promoCatalogWrite = null;}
 }
 async function addManagedPromo(){
   if(editingPromoId)return saveEditedManagedPromo();
@@ -2618,10 +2647,9 @@ async function addManagedPromo(){
   if(publishButton) publishButton.disabled = true;
 
   try{
-    await loadPromotions();
+    const catalog = await loadPromotions();
     if(stockLimit!==null){const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:next.id,p_limit:stockLimit,p_active:false});if(error)throw error;}
-    promotions = [next, ...(promotions || [])];
-    await savePromotions();
+    await savePromotions([next, ...catalog]);
     published = true;
     clearPanelDraft('managePromos');
     if(stockLimit!==null){const {error}=await sb.rpc('staff_set_promo_capacity',{p_promo_id:next.id,p_limit:stockLimit,p_active:true});if(error){actionFeedback='Promozione salvata ma disponibilità non attivata: usa Salva disponibilità nella lista.';throw error;}}
@@ -2636,7 +2664,7 @@ async function addManagedPromo(){
     showToast("Promozione pubblicata", "ok");
   }catch(e){
     console.error(e);
-    showToast("❌ Errore salvataggio promo: " + String(e?.message || e).slice(0,120), "bad");
+    showToast(e.promoUploadUnverified ? e.message : "❌ Errore salvataggio promo: " + String(e?.message || e).slice(0,120), "bad");
   }finally{
     managerBusy = false;
     if(published) renderAll(true);
@@ -2651,7 +2679,7 @@ async function saveManagedPromoSavings(index){
  try{
   const {error}=await sb.rpc('set_promo_savings',{p_promo_id:String(item.id),p_cents:cents});if(error)throw error;
   await loadPromotions();const current=promotions.find(p=>p.id===item.id);if(!current)throw Error('La promozione è stata rimossa da un altro dispositivo.');
-  current.savingsCents=cents;await savePromotions();actionFeedback='Risparmio aggiornato. Si applica alle nuove richieste della nuova app; quelle già inviate mantengono lo sconto precedente.';showToast('Risparmio salvato','ok');
+  await savePromotions(promotions.map(p=>p===current?{...p,savingsCents:cents}:p));actionFeedback='Risparmio aggiornato. Si applica alle nuove richieste della nuova app; quelle già inviate mantengono lo sconto precedente.';showToast('Risparmio salvato','ok');
  }catch(e){actionFeedback='Non riesco a completare il salvataggio. Il valore sul server potrebbe essere già aggiornato: ricarica e premi Salva risparmio per confermarlo.';showToast('Salvataggio non confermato: '+String(e.message||e).slice(0,100),'bad');}
  finally{managerBusy=false;renderAll(true);}
 }
@@ -2662,7 +2690,7 @@ async function syncMissionCatalog(){
 }
 async function removeManagedPromo(id){
   if(managerBusy||missionBusy||missionLoading)return;
-  managerBusy=true;let removed=false;
+  managerBusy=true;let removed=false,quotaClosed=false;
   try{
     await syncMissionCatalog();
     await loadPromotions();
@@ -2672,17 +2700,18 @@ async function removeManagedPromo(id){
     if(!confirm('Eliminare questa promozione?'+(details?'\n\nVerranno ritirate anche queste missioni:\n'+details:'\nNon risultano missioni collegate.')+'\n\nCompletamenti, livelli e punti già ottenuti restano invariati.'))return;
     const again=await sb.rpc('staff_promo_mission_impact',{p_promo_id:String(id)});if(again.error)throw again.error;
     if(JSON.stringify(again.data)!==JSON.stringify(impact))throw new Error('Le missioni collegate sono cambiate. Riprova per leggere il riepilogo aggiornato.');
-    await loadPromotions();
+    const catalog=await loadPromotions();
+    if(!catalog.some(p=>String(p.id)===String(id)))throw new Error('La promozione non è più presente. Ricarica la lista.');
     const quota=promoCapacities[String(id)];
     if(capacityLoadError)throw new Error('Impossibile verificare la disponibilità: riprova prima di eliminare.');
-    if(quota){const closed=await sb.rpc('staff_set_promo_capacity',{p_promo_id:String(id),p_limit:quota.total,p_active:false});if(closed.error)throw closed.error;}
-    const next=promotions.filter(p=>String(p.id)!==String(id));
-    const {error:saveError}=await sb.storage.from('config').upload('promotions.json',new Blob([JSON.stringify(next,null,2)],{type:'application/json'}),{cacheControl:'0',contentType:'application/json',upsert:true});if(saveError)throw saveError;
-    removed=true;promotions=next;
+    if(quota){const closed=await sb.rpc('staff_set_promo_capacity',{p_promo_id:String(id),p_limit:quota.total,p_active:false});if(closed.error)throw closed.error;quotaClosed=true;}
+    const next=catalog.filter(p=>String(p.id)!==String(id));
+    await savePromotions(next);
+    removed=true;
     await syncMissionCatalog();
     await fetchMissionMonth(missionMonth,false);
     showToast('Promo eliminata. Missioni collegate ritirate; risultati e livelli conservati.','ok');
-  }catch(e){showToast(removed?'Promo eliminata; aggiornamento missioni da verificare. Il server riproverà automaticamente.':String(e.message||e),'bad');}
+  }catch(e){showToast(removed?'Promo eliminata; aggiornamento missioni da verificare. Il server riproverà automaticamente.':String(e.message||e)+(quotaClosed?' La disponibilità è stata sospesa: verifica la lista prima di riprovare.':''),'bad');}
   finally{managerBusy=false;renderAll(true);}
 }
 async function loadManagedRewards(){
@@ -4084,13 +4113,12 @@ async function saveEditedManagedPromo(){
  rememberPanelDraft();managerBusy=true;document.querySelectorAll('#promo-editor-card input,#promo-editor-card select,#promo-editor-card textarea,#promo-editor-card button').forEach(el=>el.disabled=true);const button=document.getElementById('save-managed-promo');if(button){button.disabled=true;button.textContent='Salvo modifiche…';}
  let attempted=false;
  try{
-  const latest=await readConfigFile('promotions.json',null);if(!Array.isArray(latest))throw Error('Catalogo non leggibile. Nessuna modifica inviata.');
+  const latest=await readFreshPromoCatalog();
   promotions=latest;const index=latest.findIndex(p=>String(p.id)===id);if(index<0)throw Error('La promozione è stata rimossa da un altro dispositivo. La bozza resta disponibile.');
   if(JSON.stringify(latest[index])!==baseline)throw Error('La promozione è cambiata su un altro dispositivo. Riaprila dalla lista prima di riprovare; nessuna modifica inviata.');
-  const next=buildEditedPromo(latest[index],form).next;latest[index]=next;
-  attempted=true;await writeConfigFile('promotions.json',latest);
-  const verified=await readConfigFile('promotions.json',null);if(Array.isArray(verified))promotions=verified;if(!Array.isArray(verified)||JSON.stringify(verified.find(p=>String(p.id)===id))!==JSON.stringify(next))throw Error('Rilettura non confermata: ricarica le promozioni prima di riprovare.');
-  promotions=verified;clearPanelDraft('managePromos');editingPromoId='';editingPromoSnapshot=null;
+  const next=buildEditedPromo(latest[index],form).next;
+  attempted=true;await savePromotions(latest.map((p,i)=>i===index?next:p));
+  clearPanelDraft('managePromos');editingPromoId='';editingPromoSnapshot=null;
   actionFeedback='Promozione aggiornata e verificata. Identificativo, periodo, punti, disponibilità e collegamenti alle missioni conservati. La vecchia immagine resta nella raccolta finché non decidi di eliminarla.';showToast('Modifiche salvate: stessa promozione, missioni conservate.','ok');
  }catch(e){actionFeedback=(attempted?'Salvataggio da verificare: ricarica le promozioni prima di riprovare. ':'Nessuna modifica inviata. ')+e.message;showToast(actionFeedback,'bad');}
  finally{managerBusy=false;renderAll(true);}
